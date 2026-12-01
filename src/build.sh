@@ -36,5 +36,5 @@ PY
 node -e "
 const fs=require('fs');const h=fs.readFileSync('index.html','utf8');new Function(h.slice(h.lastIndexOf('<script>')+8,h.lastIndexOf('</script>')));new Function(fs.readFileSync('sw.js','utf8'));"
 rm -f /mnt/user-data/outputs/burner-games*.zip
-zip -qr /mnt/user-data/outputs/burner-games.zip index.html sw.js version.json _headers manifest.webmanifest icon-180.png icon-192.png icon-512.png img
+zip -qr /mnt/user-data/outputs/burner-games.zip index.html sw.js version.json manifest.webmanifest icon-180.png icon-192.png icon-512.png img
 echo "build $BUILD"

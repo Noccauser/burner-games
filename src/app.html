@@ -1000,6 +1000,16 @@ ol.loop b { color: var(--gold1); }
     };
   })();
 
+  /* masque le badge « Powered by Netlify » ajouté par l'hébergeur */
+  function hideHostBadge() {
+    document.querySelectorAll('a[href*="netlify.com"], [id*="netlify-badge"], [class*="netlify-badge"]').forEach(function (a) {
+      var el = a; while (el.parentElement && el.parentElement !== document.body) el = el.parentElement;
+      if (!el.closest("section")) el.style.display = "none";
+    });
+  }
+  hideHostBadge();
+  try { new MutationObserver(hideHostBadge).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+
   /* version installée : hors ligne + mise à jour automatique */
   if (window.__BG_PWA && location.protocol === "https:") {
     var swReg = null;
