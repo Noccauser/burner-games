@@ -213,32 +213,47 @@ ol.loop b { color: var(--gold1); }
 .half.top { transform: rotate(180deg); }
 
 /* ---------- Casino ---------- */
+#csGame { grid-template-rows: 1fr auto 1fr; transition: background .3s; }
+#csGame::after { display: none; }
 #csGame .half[data-team="b"] { --t1: var(--teamB); --t2: var(--teamBDeep); --tShadow: #061E5A; }
 #csGame .half[data-team="r"] { --t1: var(--teamR); --t2: var(--teamRDeep); --tShadow: #4E0D09; }
-#csGame { transition: background .3s; }
-#csGame.go-b { background: linear-gradient(0deg, transparent 50%, rgba(47, 139, 255, .45) 50%); }
-#csGame.go-r { background: linear-gradient(180deg, transparent 50%, rgba(255, 74, 61, .45) 50%); }
+#csGame.go-b { background: radial-gradient(120% 60% at 50% 0%, rgba(47, 139, 255, .55), transparent 70%); }
+#csGame.go-r { background: radial-gradient(120% 60% at 50% 100%, rgba(255, 74, 61, .55), transparent 70%); }
+#csGame .half { justify-content: flex-end; }
+#csGame .half .status { order: 1; }
+#csGame .half .pull { order: 2; }
+#csGame .half .exit.mini { top: 2px; left: 0; transform: none; }
+.machine { position: relative; z-index: 2; padding: 0; transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
 .frame {
-  position: relative; flex: 0 0 auto; border-radius: clamp(22px, 3vh, 32px); padding: clamp(10px, 1.4vh, 16px);
-  background: linear-gradient(175deg, #8C4BFF, #4A13C4 70%, #340C93);
-  box-shadow: inset 0 0 0 5px var(--gold2), inset 0 0 0 8px var(--goldDeep), 0 8px 0 #1E0866, 0 16px 30px rgba(0, 0, 0, .4);
+  position: relative; border-radius: clamp(26px, 3.6vh, 40px); padding: clamp(14px, 2vh, 22px);
+  background: radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .22), transparent 60%), linear-gradient(175deg, #8C4BFF, #4A13C4 70%, #340C93);
+  box-shadow: inset 0 0 0 6px var(--gold2), inset 0 0 0 10px var(--goldDeep), 0 10px 0 #1E0866, 0 0 60px rgba(140, 75, 255, .45), 0 20px 40px rgba(0, 0, 0, .45);
 }
-.frame .marquee { position: absolute; inset: 11px; border-radius: 22px; pointer-events: none; border: 5px dotted var(--gold1); opacity: .2; }
+.frame .marquee { position: absolute; inset: 13px; border-radius: 28px; pointer-events: none; border: 6px dotted var(--gold1); opacity: .2; }
 .lit .frame .marquee { opacity: 1; animation: bulbs .35s steps(2) infinite; }
 @keyframes bulbs { 50% { border-color: #FFFFFF; } }
-.reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vh, 12px); position: relative; padding: 6px; }
+.reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.4vh, 14px); position: relative; padding: 8px; }
 .reel {
-  --h: clamp(78px, min(13vh, 21vw), 170px);
-  height: calc(var(--h) * 1.12); overflow: hidden; border-radius: 18px; position: relative;
-  background: linear-gradient(180deg, #AEB8EE, #FFFFFF 26%, #FFFFFF 74%, #AEB8EE);
-  box-shadow: inset 0 7px 10px rgba(0, 0, 0, .28), inset 0 -7px 10px rgba(0, 0, 0, .28);
+  --h: clamp(96px, min(15.5vh, 27vw), 220px);
+  height: calc(var(--h) * 1.9); overflow: hidden; border-radius: 22px; position: relative;
+  background: #FFFFFF;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .12);
+}
+.reel::after { /* ombres haut/bas : on devine les symboles voisins */
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(40, 20, 110, .55) 0%, rgba(40, 20, 110, 0) 30%, rgba(40, 20, 110, 0) 70%, rgba(40, 20, 110, .55) 100%);
 }
 .strip { will-change: transform; }
 .sym { height: var(--h); display: flex; align-items: center; justify-content: center; }
-.sym img { height: calc(var(--h) * .74); width: auto; max-width: 86%; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .28)); }
-.reel.hit { box-shadow: inset 0 0 0 5px var(--gold1), 0 0 26px rgba(255, 212, 59, .95); }
+.sym img { width: calc(var(--h) * .82); height: calc(var(--h) * .82); object-fit: contain; transform: translateY(var(--dy, 0)) scale(var(--k, 1)); filter: drop-shadow(0 6px 6px rgba(40, 0, 80, .3)); }
+.sym.land img { animation: pop .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes pop { 0% { transform: translateY(var(--dy, 0)) scale(var(--k, 1)); } 45% { transform: translateY(var(--dy, 0)) scale(calc(var(--k, 1) * 1.22)); } 100% { transform: translateY(var(--dy, 0)) scale(var(--k, 1)); } }
+.pointer { position: absolute; top: 50%; width: 0; height: 0; border: 16px solid transparent; transform: translateY(-50%); z-index: 3; filter: drop-shadow(0 3px 0 var(--goldDeep)); }
+.pointer.l { left: -4px; border-left: 22px solid var(--gold1); }
+.pointer.r { right: -4px; border-right: 22px solid var(--gold1); }
+.reel.hit { box-shadow: inset 0 0 0 6px var(--gold1), 0 0 30px rgba(255, 212, 59, .95); }
 .status { flex: 0 0 auto; text-align: center; min-height: clamp(70px, 9vh, 110px); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-.status .big { font-family: var(--display); font-size: clamp(2rem, min(7vw, 5vh), 3.4rem); line-height: 1; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); text-wrap: balance; }
+.status .big { font-family: var(--display); font-size: clamp(2.2rem, min(8vw, 5.4vh), 3.8rem); line-height: 1; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); text-wrap: balance; }
 .status .small { font-weight: 900; font-size: clamp(1.05rem, min(3vw, 2.2vh), 1.5rem); opacity: .95; text-wrap: balance; }
 .status.win .big { color: var(--gold1); }
 .status.jackpot .big { color: var(--gold1); animation: flash .25s steps(2) infinite; }
@@ -249,7 +264,7 @@ ol.loop b { color: var(--gold1); }
 .fx img { width: 32px; height: 32px; object-fit: contain; }
 .fx.b { background: var(--teamB); } .fx.r { background: var(--teamR); }
 .pull {
-  flex: 1 1 auto; min-height: 100px; border-radius: clamp(26px, 3.4vh, 38px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  flex: 1 1 auto; min-height: 100px; max-height: 300px; border-radius: clamp(26px, 3.4vh, 38px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--display); font-size: clamp(2.6rem, min(9vw, 7vh), 4.6rem); line-height: 1; color: var(--ice); text-transform: uppercase;
   text-shadow: 0 5px 0 rgba(0, 0, 0, .25);
   background: radial-gradient(130% 70% at 50% -10%, rgba(255, 255, 255, .35), transparent 60%), linear-gradient(175deg, var(--t1), var(--t2));
@@ -451,6 +466,9 @@ ol.loop b { color: var(--gold1); }
 
   <div id="csGame" class="duel" hidden>
     <div class="half top" data-team="b"></div>
+    <div class="machine"><div class="frame"><div class="marquee"></div><div class="reels">
+      <div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div>
+      <span class="pointer l"></span><span class="pointer r"></span></div></div></div>
     <div class="half" data-team="r"></div>
     <button class="exit mini" aria-label="Maintenir pour quitter"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 M6 9 V20 H18 V9" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
@@ -792,7 +810,10 @@ ol.loop b { color: var(--gold1); }
 
   /* ================= CASINO ================= */
   var SVG = {};
-  [["heart", "heart"], ["ball", "ball"], ["shield", "shield"], ["bag", "bag"], ["seven", "seven"], ["diamond", "diamond"], ["skull", "bomb"], ["snow", "snow"]].forEach(function (p) { SVG[p[0]] = '<img src="img/' + p[1] + '.webp" alt="" draggable="false">'; });
+  /* k = échelle et dy = décalage pour que tous les symboles paraissent de la même taille et bien centrés */
+  [["heart", "heart", .96, "2%"], ["ball", "ball", .9, "0%"], ["shield", "shield", 1, "0%"], ["bag", "bag", 1.02, "-2%"], ["seven", "seven", 1.12, "0%"], ["diamond", "diamond", 1.1, "2%"], ["skull", "bomb", 1.24, "-5%"], ["snow", "snow", 1.1, "0%"]].forEach(function (p) {
+    SVG[p[0]] = '<img src="img/' + p[1] + '.webp" alt="" draggable="false" style="--k:' + p[2] + ';--dy:' + p[3] + '">';
+  });
   Object.keys(SVG).forEach(function (k) { var i = new Image(); i.src = SVG[k].match(/src="([^"]+)"/)[1]; });
   var SYMS = Object.keys(SVG);
   /* big = ce qui s'affiche en grand ; small = 5 mots max ; say = annonce vocale */
@@ -823,12 +844,13 @@ ol.loop b { color: var(--gold1); }
     /* chaque moitié reçoit la même machine : cadre + rouleaux, message, bouton d'équipe */
     halves.forEach(function (h) {
       var t = h.dataset.team;
-      h.innerHTML = '<div class="fxrow"></div><div class="frame"><div class="marquee"></div><div class="reels">' +
-        '<div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div></div>' +
+      h.innerHTML = '<div class="fxrow"></div>' +
         '<div class="status"><div class="big">Patience…</div><div class="small"></div></div>' +
         '<button class="pull" aria-disabled="true">' + (t === "b" ? "Bleus" : "Rouges") + '<small>Patience…</small></button>';
       h.querySelector(".pull").addEventListener("pointerdown", function (e) { e.preventDefault(); press(t); });
     });
+    /* bouton maison : juste sous la machine, côté gauche, hors des zones de jeu */
+    $("csGame").querySelector('.half[data-team="r"]').appendChild($("csGame").querySelector(".exit"));
     function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
     function team(t) { return t === "b" ? "bleus" : "rouges"; }
     /* table des gains */
@@ -840,7 +862,7 @@ ol.loop b { color: var(--gold1); }
     document.querySelectorAll("#csPace .chip").forEach(function (c) {
       c.addEventListener("click", function () { document.querySelectorAll("#csPace .chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); }); pace = c.dataset.v.split(",").map(Number); });
     });
-    function reelSets() { return Array.prototype.map.call(halves, function (h) { return h.querySelectorAll(".reel"); }); }
+    function reelSets() { return [document.querySelectorAll("#csGame .machine .reel")]; }
     function setStrip(reel, items, idx, animate, dur) {
       var strip = reel.querySelector(".strip");
       strip.innerHTML = items.map(function (s) { return '<div class="sym">' + SVG[s] + '</div>'; }).join("");
@@ -874,6 +896,8 @@ ol.loop b { color: var(--gold1); }
     function press(t) {
       if (state !== "ready") return;
       state = "spin"; pulls(false, t); $("csGame").classList.remove("lit"); $("csGame").classList.add(t === "b" ? "go-b" : "go-r");
+      /* la machine regarde l'équipe qui a lancé */
+      $("csGame").querySelector(".machine").style.transform = t === "b" ? "rotate(180deg)" : "";
       SFX.press(); speak("Les " + team(t) + " lancent la machine !", true);
       status("Les " + team(t) + "…", "");
       var o = pickOutcome(), res = reelsFor(o), tense = res[0] === res[1];
@@ -894,6 +918,7 @@ ol.loop b { color: var(--gold1); }
     function result(o, t) {
       state = "result"; var T = team(t), O = team(t === "b" ? "r" : "b");
       if (o.sym) hits(true);
+      reelSets().forEach(function (set) { set.forEach(function (r) { var syms = r.querySelectorAll(".sym"); var l = syms[syms.length - 2]; if (l && o.sym) l.classList.add("land"); }); });
       var hold = 4800, cls = { fail: "bad", win: "win", big: "win", jackpot: "jackpot", malus: "bad" }[o.tier];
       status(o.big(T, O), o.small(T, O), cls);
       speak(o.say(T, O));
