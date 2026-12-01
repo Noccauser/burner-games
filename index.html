@@ -510,8 +510,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261201-224053";
-window.__BG_VER = "3.2";
+window.__BG_BUILD = "20261201-224258";
+window.__BG_VER = "3.3";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -1038,6 +1038,12 @@ window.__BG_VER = "3.2";
     function applyUpdate() {
       /* jamais en pleine partie : on attend le retour à l'accueil */
       if (current !== "home") { pending = true; return; }
+      /* garde-fou : si le serveur renvoie encore l'ancienne page, on ne recharge pas en boucle */
+      try {
+        var last = JSON.parse(sessionStorage.getItem("bg-reload") || "{}");
+        if (last.from === window.__BG_BUILD && Date.now() - last.at < 120000) return;
+        sessionStorage.setItem("bg-reload", JSON.stringify({ from: window.__BG_BUILD, at: Date.now() }));
+      } catch (e) {}
       $("updating").hidden = false;
       setTimeout(function () { location.reload(); }, 600);
     }
