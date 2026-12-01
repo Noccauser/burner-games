@@ -3,13 +3,14 @@
 set -e
 cd /home/claude/burner/pwa
 BUILD=$(date +%Y%m%d-%H%M%S)
-python3 - "$BUILD" <<'PY'
+VER=$(cat /home/claude/burner/VERSION)
+python3 - "$BUILD" "$VER" <<'PY'
 import sys, re
-build=sys.argv[1]
+build=sys.argv[1]; ver=sys.argv[2]
 src=open("/home/claude/burner/app.html",encoding="utf-8").read()
 i=src.index('<section id="home"')
 head_part=src[:i].replace('<meta name="claude:viewport-fit-sides" content="cover">\n','')
-body_part=src[i:].replace('<script>\n(function () {','<script>\nwindow.__BG_PWA = true;\nwindow.__BG_BUILD = "'+build+'";\n(function () {',1)
+body_part=src[i:].replace('<script>\n(function () {','<script>\nwindow.__BG_PWA = true;\nwindow.__BG_BUILD = "'+build+'";\nwindow.__BG_VER = "'+ver+'";\n(function () {',1)
 assert "__BG_BUILD" in body_part
 html='''<!doctype html>
 <html lang="fr">
@@ -25,7 +26,7 @@ html='''<!doctype html>
 <link rel="manifest" href="manifest.webmanifest">
 '''+head_part+'</head>\n<body>\n'+body_part+'\n</body>\n</html>\n'
 open("index.html","w",encoding="utf-8").write(html)
-open("version.json","w").write('{"build":"'+build+'"}\n')
+open("version.json","w").write('{"build":"'+build+'","version":"'+ver+'"}\n')
 sw=open("sw.js",encoding="utf-8").read()
 sw=re.sub(r'var CACHE = "[^"]+";','var CACHE = "burner-games-'+build+'";',sw)
 if "version.json" not in sw:

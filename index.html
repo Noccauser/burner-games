@@ -179,6 +179,8 @@ textarea {
 .row > * { flex: 1 1 auto; }
 .toggle { display: flex; align-items: center; gap: 10px; font-weight: 800; }
 .toggle input { width: 24px; height: 24px; accent-color: var(--gold2); }
+.ver { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, .45); letter-spacing: .03em; pointer-events: none; }
+.updating { position: fixed; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; background: linear-gradient(var(--gold1), var(--gold2)); color: var(--goldInk); font-weight: 900; padding: 10px 18px; border-radius: 99px; box-shadow: 0 4px 0 var(--goldDeep); }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 
 /* ================= TÊTE CHERCHEUSE ================= */
@@ -372,6 +374,7 @@ ol.loop b { color: var(--gold1); }
     <button class="tile casino" data-go="casino"><h2><span>Casino</span></h2><img class="art" src="img/slot.webp" alt=""><span class="tag">BALLE CAMP</span><span class="cap">Premier qui appuie au « ding »</span></button>
     <button class="tile heros" data-go="heros"><h2><span>L'homme noir</span><span>héros</span></h2><img class="art" src="img/cape.webp" alt=""><span class="cap">Héros ou poule mouillée ?</span></button>
   </div>
+  <span class="ver" id="verLabel">aperçu</span>
 </section>
 
 <!-- ================= TÊTE CHERCHEUSE ================= -->
@@ -503,10 +506,12 @@ ol.loop b { color: var(--gold1); }
 
 <div class="exit-hint" id="exitHint" hidden>Maintiens 2 s pour quitter</div>
 <canvas class="confetti" id="confetti" hidden></canvas>
+<div class="updating" id="updating" hidden>Mise à jour…</div>
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261201-223909";
+window.__BG_BUILD = "20261201-224053";
+window.__BG_VER = "3.2";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -1026,21 +1031,30 @@ window.__BG_BUILD = "20261201-223909";
   try { new MutationObserver(hideHostBadge).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 
   /* version installée : hors ligne + mise à jour automatique */
+  if (window.__BG_VER) $("verLabel").textContent = "v" + window.__BG_VER;
   if (window.__BG_PWA && location.protocol === "https:") {
-    var swReg = null;
+    var swReg = null, pending = false;
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { swReg = r; }).catch(function () {});
-    /* on ne recharge jamais en pleine partie : seulement sur l'accueil */
+    function applyUpdate() {
+      /* jamais en pleine partie : on attend le retour à l'accueil */
+      if (current !== "home") { pending = true; return; }
+      $("updating").hidden = false;
+      setTimeout(function () { location.reload(); }, 600);
+    }
     var checkUpdate = function () {
-      if (current !== "home" || !navigator.onLine) return;
+      if (pending) { applyUpdate(); return; }
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
       if (swReg) swReg.update().catch(function () {});
       fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
-        if (v && v.build && v.build !== window.__BG_BUILD) location.reload();
+        if (v && v.build && v.build !== window.__BG_BUILD) applyUpdate();
       }).catch(function () {});
     };
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkUpdate(); });
     window.addEventListener("focus", checkUpdate);
+    window.addEventListener("online", checkUpdate);
     window.__bgCheckUpdate = checkUpdate;
     setTimeout(checkUpdate, 1500);
+    setInterval(checkUpdate, 20000);
   }
 })();
 </script>
