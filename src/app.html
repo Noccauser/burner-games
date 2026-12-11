@@ -294,6 +294,7 @@ ol.loop b { color: var(--gold1); }
 .fxo.card.r:not(.jackpot) .fxo-ring { background: radial-gradient(circle at 50% 30%, #FF8C80, var(--teamR) 55%, var(--teamRDeep)); }
 .fxo.card:not(.jackpot) .fxo-ring::before { display: none; }
 .fxo.card:not(.jackpot) .fxo-ico { width: 72%; height: 72%; }
+.fxo.card:not(.jackpot) .fxo-ico img { filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .5)) drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
 .fxo.malus .fxo-ring { animation: fxpop .6s cubic-bezier(.2, 1.4, .4, 1) both, shake .5s .55s ease-in-out; }
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-10px, 4px); } 40% { transform: translate(9px, -5px); } 60% { transform: translate(-7px, 3px); } 80% { transform: translate(5px, -2px); } }
 .timer { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
@@ -1091,7 +1092,7 @@ ol.loop b { color: var(--gold1); }
     var FILE = { heart: "heart", ball: "ball", shield: "shield", bag: "bag", seven: "seven", diamond: "diamond", skull: "bomb", snow: "snow" };
     function openFx(sym, team, big, small, extra) {
       var o = $("csFx"); o.hidden = false; o.className = "fxo " + team + (extra ? " " + extra : "");
-      var K = { heart: [.96, 2], ball: [.9, 0], shield: [1, 0], bag: [1.02, -2], seven: [1.12, 0], diamond: [1.1, 2], skull: [1.24, -5], snow: [1.1, 0] }[sym] || [1, 0];
+      var K = { heart: [.96, 2], ball: [.9, 0], shield: [1, 0], bag: [1.3, -2], seven: [1.12, 0], diamond: [1.1, 2], skull: [1.24, -5], snow: [1.1, 0] }[sym] || [1, 0];
       o.querySelector(".fxo-ico").innerHTML = '<img src="img/' + FILE[sym] + '.webp" alt="" style="transform: translateY(' + K[1] + '%) scale(' + K[0] + ')">';
       o.querySelectorAll(".fxo-lbl").forEach(function (l) { l.innerHTML = esc(big) + '<small>' + esc(small) + '</small>'; });
       o.querySelector(".fxo-ring").style.setProperty("--p", 1);
