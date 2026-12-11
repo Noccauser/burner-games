@@ -318,7 +318,7 @@ ol.loop b { color: var(--gold1); }
 .lane .big.go { font-size: clamp(2.4rem, 7vw, 3.6rem); flex: 1 1 auto; max-height: 320px; }
 .lane .big small { display: block; font-family: var(--body); font-weight: 900; font-size: 1.05rem; margin-top: 6px; opacity: .65; text-transform: none; }
 .ask { font-family: var(--display); font-size: clamp(2rem, 5.6vw, 3rem); line-height: 1; text-transform: uppercase; text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
-.judge { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; flex: 1 1 auto; max-height: 340px; min-height: 180px; }
+.judge { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1 1 auto; max-height: 340px; min-height: 180px; }
 .judge button {
   border-radius: 28px; padding: 12px 8px; font-family: var(--display); font-size: clamp(2rem, 5.6vw, 3rem); line-height: .95; text-transform: uppercase; color: #FFFFFF;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-shadow: 0 3px 0 rgba(0, 0, 0, .22);
@@ -330,7 +330,7 @@ ol.loop b { color: var(--gold1); }
 .judge button small { font-family: var(--body); font-weight: 900; font-size: 1.05rem; text-transform: none; opacity: .9; }
 .word {
   background: #FFFFFF; color: #1A1450; border-radius: 26px; padding: clamp(18px, 3vh, 30px) 14px; font-family: var(--display); text-transform: uppercase;
-  font-size: min(7rem, 13vw, calc(80vw / (var(--n, 8) * .62))); line-height: .98; overflow-wrap: break-word; hyphens: manual; text-wrap: balance; box-shadow: 0 7px 0 rgba(0, 0, 0, .25);
+  font-size: min(4rem, 7.5vw, calc(80vw / (var(--n, 8) * .62))); line-height: .98; overflow-wrap: break-word; hyphens: manual; text-wrap: balance; box-shadow: 0 7px 0 rgba(0, 0, 0, .25);
 }
 .wbar { height: 10px; border-radius: 5px; background: rgba(0, 0, 0, .25); overflow: hidden; }
 .wbar i { display: block; height: 100%; background: var(--ice); width: 100%; }
@@ -441,7 +441,7 @@ ol.loop b { color: var(--gold1); }
       </div>
       <ul class="lead" style="margin:0;padding-left:20px">
         <li>À la tablette, le coureur appuie d'abord sur <b>Trouvé</b> (+1) ou <b>Pas trouvé</b> pour le mot d'avant.</li>
-        <li>Pas trouvé : le coureur suivant reçoit le même mot. Au 3e essai raté, le mot change.</li>
+        <li>Pas trouvé : le coureur suivant reçoit un nouveau mot.</li>
         <li>Interdit de parler en mimant !</li>
       </ul>
       <button id="rlStart" class="cta">Lancer le relais</button>
@@ -768,8 +768,8 @@ ol.loop b { color: var(--gold1); }
     function render(L) {
       var el = L.el, body = "";
       if (L.state === "first") body = '<button class="big go" data-a="go">Premier coureur<small>Appuie pour voir ton mot</small></button>';
-      else if (L.state === "waiting") body = '<p>Mime en cours…</p><button class="big go" data-a="go">J\'arrive !<small>Coureur suivant</small></button>';
-      else if (L.state === "judge") body = '<div class="ask">Le mot d\'avant ?</div><div class="judge"><button data-r="ok"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 L10 18 L19.5 6.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trouvé</button><button data-r="pass"><svg viewBox="0 0 24 24"><path d="M5 12 H18 M13 6.5 L18.5 12 L13 17.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pas trouvé<small>on garde le mot</small></button></div>';
+      else if (L.state === "waiting") body = '<p>Mime en cours…</p><button class="big go" data-a="go">Coureur suivant<small>Appuie en arrivant</small></button>';
+      else if (L.state === "judge") body = '<div class="ask">Le mot d\'avant ?</div><div class="judge"><button data-r="ok"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 L10 18 L19.5 6.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trouvé</button><button data-r="pass"><svg viewBox="0 0 24 24"><path d="M5 12 H18 M13 6.5 L18.5 12 L13 17.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pas trouvé<small>nouveau mot</small></button></div>';
       else if (L.state === "show") body = '<p class="note">' + esc(L.note) + '</p><div class="word" style="--n:' + longest(L.word) + '">' + esc(L.word) + '</div><div class="wbar"><i></i></div><button class="big" data-a="hide" style="padding:14px">Compris !</button>';
       el.innerHTML = head(L) + '<div class="lane-body">' + body + '</div>';
       el.querySelectorAll("button").forEach(function (b) { arm(b, L.state === "show" ? 900 : 650); });
@@ -790,7 +790,7 @@ ol.loop b { color: var(--gold1); }
       else if (b.dataset.r) {
         var r = b.dataset.r;
         if (r === "ok") { L.score++; SFX.ok(); if (L.score >= target) { win(L); return; } newWord(L); L.note = "Bravo ! Nouveau mot :"; }
-        else { L.passes++; if (L.passes >= 3) { newWord(L); L.note = "Trop dur ! Nouveau mot :"; } else L.note = "Même mot, à toi :"; SFX.swoosh(); }
+        else { newWord(L); L.note = "Nouveau mot :"; SFX.swoosh(); }
         L.state = "show"; render(L);
       }
     }
