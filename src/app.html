@@ -40,7 +40,7 @@ body {
   overflow: hidden; overscroll-behavior: none;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
 }
-textarea { user-select: text; -webkit-user-select: text; }
+textarea, input { user-select: text; -webkit-user-select: text; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold1); outline-offset: 3px; }
 img { max-width: 100%; -webkit-user-drag: none; }
@@ -366,6 +366,17 @@ ol.loop b { color: var(--gold1); }
 .choice button { border-radius: 26px; padding: 26px 12px; font-family: var(--display); font-size: clamp(1.5rem, 4.5vw, 2.3rem); line-height: 1.05; text-transform: uppercase; }
 .choice .hero-btn { background: linear-gradient(var(--gold1), var(--gold2)); color: var(--goldInk); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 7px 0 var(--goldDeep); }
 .choice .chicken-btn { background: var(--glass2); color: var(--ice); box-shadow: inset 0 0 0 2px var(--line), 0 7px 0 rgba(0, 0, 0, .3); }
+.addrow { display: flex; gap: 10px; }
+.addrow input {
+  flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 800; font-size: 1.25rem; color: var(--ice); background: rgba(10, 6, 40, .45);
+  border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; outline: none;
+}
+.addrow input:focus { border-color: var(--gold1); }
+.addrow input::placeholder { color: var(--muted); opacity: .8; }
+.addrow .cta { flex: 0 0 auto; padding: 14px 22px; font-size: 1.25rem; }
+.roster { min-height: 56px; }
+.roster .person i { font-style: normal; opacity: .7; margin-left: 8px; }
+.roster:empty::before { content: "Personne pour l'instant. Tape un prénom et appuie sur Ajouter."; color: var(--muted); font-weight: 700; }
 .halloffame { color: var(--muted); font-size: 1rem; font-weight: 800; }
 .halloffame b { color: var(--gold1); }
 
@@ -492,8 +503,10 @@ ol.loop b { color: var(--gold1); }
 
   <div id="hrSetup" class="panel">
     <p class="lead">Avant chaque traversée, la tablette tire au sort un survivant. Il choisit : traverser seul en héros, ou avec tout le monde en poule mouillée.</p>
-    <label class="label" for="hrNames">Joueurs · un prénom par ligne</label>
-    <textarea id="hrNames" spellcheck="false" placeholder="Noah&#10;Eline&#10;Juba&#10;…"></textarea>
+    <span class="label">Joueurs · <span id="hrCount">0</span></span>
+    <form class="addrow" id="hrAddForm"><input id="hrInput" type="text" placeholder="Prénom" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="cta blue" type="submit">Ajouter</button></form>
+    <div class="people roster" id="hrRoster"></div>
+    <p class="lead" style="font-size:.9rem">Touche un prénom pour le retirer.</p>
     <p id="hrErr" class="err" hidden></p>
     <button id="hrStart" class="cta">Commencer</button>
   </div>
@@ -505,8 +518,10 @@ ol.loop b { color: var(--gold1); }
       <div class="col"><h3>Survivants <span id="hrSurvN">0</span></h3><div class="people" id="hrSurv"></div></div>
       <div class="col"><h3>Hommes noirs <span id="hrBlackN">0</span></h3><div class="people" id="hrBlack"></div></div>
     </div>
+    <form class="addrow" id="hrAddLive"><input id="hrInputLive" type="text" placeholder="Ajouter un joueur arrivé en retard" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="cta blue" type="submit">Ajouter</button></form>
     <p class="halloffame" id="hrHall"></p>
     <button id="hrReset" class="link">Nouvelle partie (tout le monde redevient survivant)</button>
+    <button id="hrEdit" class="link">Modifier la liste des joueurs</button>
   </div>
 
   <div id="hrDraw" class="draw" hidden>
@@ -1069,15 +1084,38 @@ ol.loop b { color: var(--gold1); }
       speak(w + " est une poule mouillée ! Tout le monde traverse.", true); $("hrOk").hidden = false; arm($("hrOk"), 900);
     });
     $("hrOk").addEventListener("click", function () { if (!armed(this)) return; $("hrDraw").hidden = true; board(); });
+    var roster = [];
+    function splitNames(v) { return v.split(/[,;\n]+/).map(function (n) { n = n.trim().replace(/\s+/g, " "); return n ? n.charAt(0).toUpperCase() + n.slice(1) : ""; }).filter(Boolean); }
+    function has(list, n) { return list.some(function (x) { return x.toLowerCase() === n.toLowerCase(); }); }
+    function drawRoster() {
+      $("hrRoster").innerHTML = roster.map(function (p) { return '<button class="person" data-x="' + esc(p) + '">' + esc(p) + '<i>×</i></button>'; }).join("");
+      $("hrCount").textContent = roster.length; store(ROSTER, roster.join("\n"));
+    }
+    $("hrAddForm").addEventListener("submit", function (e) {
+      e.preventDefault(); var inp = $("hrInput"), added = 0;
+      splitNames(inp.value).forEach(function (n) { if (!has(roster, n)) { roster.push(n); added++; } });
+      inp.value = ""; inp.focus(); if (added) { SFX.press(); drawRoster(); $("hrErr").hidden = true; }
+    });
+    $("hrRoster").addEventListener("click", function (e) {
+      var b = e.target.closest(".person"); if (!b) return; var n = b.dataset.x;
+      roster = roster.filter(function (x) { return x !== n; }); drawRoster();
+    });
+    $("hrAddLive").addEventListener("submit", function (e) {
+      e.preventDefault(); var inp = $("hrInputLive"), added = 0;
+      splitNames(inp.value).forEach(function (n) { if (!has(st.players, n)) { st.players.push(n); added++; } if (!has(roster, n)) roster.push(n); });
+      inp.value = ""; inp.blur(); if (added) { SFX.press(); save(); store(ROSTER, roster.join("\n")); board(); }
+    });
+    $("hrEdit").addEventListener("click", function () { roster = st.players.slice(); drawRoster(); view("hrSetup"); });
     $("hrStart").addEventListener("click", function () {
-      var names = parseNames($("hrNames").value);
+      var pending = splitNames($("hrInput").value); pending.forEach(function (n) { if (!has(roster, n)) roster.push(n); }); $("hrInput").value = ""; drawRoster();
+      var names = roster.slice();
       if (names.length < 3) { $("hrErr").textContent = "Il faut au moins 3 joueurs."; $("hrErr").hidden = false; return; }
       $("hrErr").hidden = true; store(ROSTER, names.join("\n"));
       st = { players: names, black: {}, heroes: {} }; save(); board(); view("hrBoard");
     });
     $("hrReset").addEventListener("click", function () { st.black = {}; save(); board(); });
     modes.heros = {
-      enter: function () { $("hrDraw").hidden = true; $("hrNames").value = load(ROSTER, ""); if (st && st.players && st.players.length > 2) { board(); view("hrBoard"); } else view("hrSetup"); },
+      enter: function () { $("hrDraw").hidden = true; roster = parseNames(load(ROSTER, "")); drawRoster(); if (st && st.players && st.players.length > 2) { board(); view("hrBoard"); } else view("hrSetup"); },
       stop: function () { timers.forEach(clearTimeout); timers = []; $("hrDraw").hidden = true; }
     };
   })();
