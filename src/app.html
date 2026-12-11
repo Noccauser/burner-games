@@ -283,6 +283,15 @@ ol.loop b { color: var(--gold1); }
 .fxo-ico { grid-area: 1 / 1; width: 62%; aspect-ratio: 1; display: grid; place-items: center; z-index: 1; }
 .fxo-ico img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
 .fxo.b .fxo-ring { --c: #4FA3FF; } .fxo.r .fxo-ring { --c: #FF5A4D; }
+.fxo.card .fxo-n { display: none; }
+.fxo.card .fxo-ring { width: clamp(240px, 36vh, 360px); }
+.fxo.card .fxo-lbl { font-size: clamp(3rem, 9vw, 4.8rem); }
+.fxo.card .fxo-lbl small { font-size: .4em; max-width: 34ch; margin: 10px auto 0; }
+.fxo.jackpot .fxo-ring { --c: var(--gold1); box-shadow: 0 0 60px rgba(255, 214, 77, .55), 0 14px 40px rgba(0, 0, 0, .45); }
+.fxo.jackpot .fxo-lbl { color: var(--gold1); }
+.fxo.malus { background: radial-gradient(60% 40% at 50% 50%, rgba(255, 70, 50, .22), transparent 70%), rgba(20, 6, 20, .82); }
+.fxo.malus .fxo-ring { animation: fxpop .6s cubic-bezier(.2, 1.4, .4, 1) both, shake .5s .55s ease-in-out; }
+@keyframes shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-10px, 4px); } 40% { transform: translate(9px, -5px); } 60% { transform: translate(-7px, 3px); } 80% { transform: translate(5px, -2px); } }
 .timer { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
 .timer img { width: clamp(64px, 9vh, 96px); height: clamp(64px, 9vh, 96px); object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
 .timer b { font-family: var(--display); font-weight: 400; font-size: clamp(4rem, min(14vw, 9vh), 6.5rem); line-height: .9; font-variant-numeric: tabular-nums; text-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
@@ -674,6 +683,8 @@ ol.loop b { color: var(--gold1); }
       for (var k = 0; k < 16; k++) tone(2200 + Math.random() * 1400, 1.3 + k * .09, .12, "sine", .1);
     },
     malus: function () { [466, 440, 415].forEach(function (f, i) { tone(f, i * .32, .3, "sawtooth", .15); }); tone(392, .96, .9, "sawtooth", .15, 330); },
+    boom: function () { noise(0, .9, .55, 40); noise(0, .25, .35, 900); tone(130, 0, .7, "sine", .6, 35); tone(70, .05, .9, "triangle", .4, 30); },
+    pop: function () { tone(320, 0, .22, "sine", .3, 1250); noise(0, .18, .12, 3000); [1568, 2093, 2637].forEach(function (f, i) { tone(f, .16 + i * .06, .25, "sine", .1); }); },
     beep: function () { tone(880, 0, .12, "square", .14); },
     end: function () { tone(660, 0, .15, "square", .14); tone(440, .16, .3, "square", .14); },
     ok: function () { tone(784, 0, .12, "square", .12); tone(1175, .1, .22, "square", .12); },
@@ -922,13 +933,13 @@ ol.loop b { color: var(--gold1); }
   /* big = ce qui s'affiche en grand ; small = 5 mots max ; vo = annonce vocale enregistrée ; say = texte de secours */
   var OUT = [
     { id: "rate", w: 34, sym: null, tier: "fail", pay: "Rien ne se passe", title: "Raté", big: function () { return "Raté !"; }, small: function () { return ""; }, vo: function () { return "rate"; }, say: function () { return "Raté !"; } },
-    { id: "heart", w: 14, sym: "heart", tier: "win", pay: "Un de tes prisonniers revient", title: "Prisonnier libéré", big: function () { return "Libéré !"; }, small: function () { return "1 prisonnier revient"; }, vo: function (t) { return "heart_" + t; }, say: function (T) { return "Un prisonnier des " + T + " revient en jeu !"; } },
-    { id: "ball", w: 10, sym: "ball", tier: "win", pay: "L'adversaire te passe une balle", title: "Balle offerte", big: function () { return "+1 balle"; }, small: function (T, O) { return "offerte par les " + O; }, vo: function (t) { return "ball_" + t; }, say: function (T, O) { return "Les " + O + " donnent une balle aux " + T + " !"; } },
+    { id: "heart", w: 14, sym: "heart", tier: "win", pay: "Un de tes prisonniers revient", title: "Prisonnier libéré", big: function () { return "Libéré !"; }, small: function (T) { return "un prisonnier des " + T + " revient en jeu"; }, vo: function (t) { return "heart_" + t; }, say: function (T) { return "Un prisonnier des " + T + " revient en jeu !"; } },
+    { id: "ball", w: 10, sym: "ball", tier: "win", pay: "L'adversaire te passe une balle", title: "Balle offerte", big: function () { return "+1 balle"; }, small: function (T, O) { return "les " + O + " donnent une balle aux " + T; }, vo: function (t) { return "ball_" + t; }, say: function (T, O) { return "Les " + O + " donnent une balle aux " + T + " !"; } },
     { id: "shield", w: 8, sym: "shield", tier: "big", secs: 20, fx: "shield", pay: "Le lanceur est intouchable 20 s", title: "Bouclier", big: function () { return "Bouclier !"; }, small: function (T) { return "lanceur des " + T + " intouchable"; }, vo: function () { return "shield"; }, say: function () { return "Bouclier ! Le lanceur est intouchable pendant 20 secondes !"; } },
-    { id: "bag", w: 6, sym: "bag", tier: "big", pay: "L'adversaire te donne toutes ses balles", title: "Braquage", big: function () { return "Braquage !"; }, small: function (T, O) { return "les " + O + " donnent tout"; }, vo: function (t) { return "bag_" + t; }, say: function (T, O) { return "Braquage ! Les " + O + " donnent toutes leurs balles aux " + T + " !"; } },
-    { id: "seven", w: 5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function () { return "tout le monde revient"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
+    { id: "bag", w: 6, sym: "bag", tier: "big", pay: "L'adversaire te donne toutes ses balles", title: "Braquage", big: function () { return "Braquage !"; }, small: function (T, O) { return "les " + O + " donnent toutes leurs balles aux " + T; }, vo: function (t) { return "bag_" + t; }, say: function (T, O) { return "Braquage ! Les " + O + " donnent toutes leurs balles aux " + T + " !"; } },
+    { id: "seven", w: 5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function (T) { return "tous les prisonniers des " + T + " reviennent"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
     { id: "diamond", w: 5, sym: "diamond", tier: "jackpot", secs: 20, fx: "diamond", pay: "Toute ton équipe est intouchable 20 s", title: "Jackpot · Invincibles", big: function () { return "Invincibles !"; }, small: function (T) { return "les " + T + " sont intouchables"; }, vo: function (t) { return "diamond_" + t; }, say: function (T) { return "Jackpot ! Les " + T + " sont invincibles pendant 20 secondes !"; } },
-    { id: "skull", w: 13, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function () { return "le lanceur est éliminé"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
+    { id: "skull", w: 13, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
     { id: "snow", w: 5, sym: "snow", tier: "malus", secs: 10, fx: "snow", pay: "Ton équipe ne tire plus pendant 10 s", title: "Gel", big: function () { return "Gel !"; }, small: function (T) { return "les " + T + " ne tirent plus"; }, vo: function (t) { return "snow_" + t; }, say: function (T) { return "Gel ! Les " + T + " ne peuvent plus tirer pendant 10 secondes !"; } }
   ];
   function pickOutcome() { var tot = 0, i; for (i = 0; i < OUT.length; i++) tot += OUT[i].w; var r = rand(tot); for (i = 0; i < OUT.length; i++) { if (r < OUT[i].w) return OUT[i]; r -= OUT[i].w; } return OUT[0]; }
@@ -1055,6 +1066,13 @@ ol.loop b { color: var(--gold1); }
       else if (o.tier === "big") SFX.big();
       else if (o.tier === "jackpot") { SFX.jackpot(); confetti(["#FFE46B", "#FFFFFF", t === "b" ? "#2F8BFF" : "#FF4A3D"], 3500); hold = 6500; }
       else SFX.malus();
+      if (o.sym && !o.secs) {
+        /* résultat simple : l'icône surgit en grand devant la machine, puis la machine repart */
+        status(o.big(T, O), o.small(T, O), cls);
+        later(function () { card(o, t, T, O); }, 1200);
+        later(function () { $("csFx").hidden = true; wait(false); }, 1200 + (o.tier === "jackpot" ? 6000 : 5000));
+        return;
+      }
       if (o.secs) {
         /* bonus chronométré : résultat + grand chrono restent affichés, la machine est bloquée */
         fx = { kind: o.fx, team: t, end: Date.now() + o.secs * 1000 + 1200, left: o.secs, total: o.secs, big: o.big(T, O), small: o.small(T, O), cls: cls, started: false };
@@ -1066,14 +1084,22 @@ ol.loop b { color: var(--gold1); }
       status(o.big(T, O), o.small(T, O), cls);
       later(function () { wait(false); }, hold);
     }
+    var FILE = { heart: "heart", ball: "ball", shield: "shield", bag: "bag", seven: "seven", diamond: "diamond", skull: "bomb", snow: "snow" };
+    function openFx(sym, team, big, small, extra) {
+      var o = $("csFx"); o.hidden = false; o.className = "fxo " + team + (extra ? " " + extra : "");
+      o.querySelector(".fxo-ico").innerHTML = '<img src="img/' + FILE[sym] + '.webp" alt="">';
+      o.querySelectorAll(".fxo-lbl").forEach(function (l) { l.innerHTML = esc(big) + '<small>' + esc(small) + '</small>'; });
+      o.querySelector(".fxo-ring").style.setProperty("--p", 1);
+      if (sym === "skull") SFX.boom(); else SFX.pop();
+    }
+    function card(o, t, T, O) {
+      openFx(o.sym, t, o.big(T, O), o.small(T, O), "card " + o.tier);
+      $("csFx").querySelectorAll(".fxo-n").forEach(function (n) { n.textContent = ""; });
+    }
     function drawFx() {
       var o = $("csFx");
       if (!fx || !fx.started) { o.hidden = true; return; }
-      if (o.hidden) {
-        o.hidden = false; o.className = "fxo " + fx.team;
-        o.querySelector(".fxo-ico").innerHTML = '<img src="img/' + { shield: "shield", diamond: "diamond", snow: "snow" }[fx.kind] + '.webp" alt="">';
-        o.querySelectorAll(".fxo-lbl").forEach(function (l) { l.innerHTML = esc(fx.big) + '<small>' + esc(fx.small) + '</small>'; });
-      }
+      if (o.hidden) openFx(fx.kind, fx.team, fx.big, fx.small);
       o.classList.toggle("hurry", fx.left <= 5);
       o.querySelectorAll(".fxo-n").forEach(function (n) { n.textContent = fx.left; });
       o.querySelector(".fxo-ring").style.setProperty("--p", Math.max(0, Math.min(1, (fx.end - Date.now()) / (fx.total * 1000))));
