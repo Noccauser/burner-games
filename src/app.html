@@ -366,6 +366,12 @@ ol.loop b { color: var(--gold1); }
 .choice button { border-radius: 26px; padding: 26px 12px; font-family: var(--display); font-size: clamp(1.5rem, 4.5vw, 2.3rem); line-height: 1.05; text-transform: uppercase; }
 .choice .hero-btn { background: linear-gradient(var(--gold1), var(--gold2)); color: var(--goldInk); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 7px 0 var(--goldDeep); }
 .choice .chicken-btn { background: var(--glass2); color: var(--ice); box-shadow: inset 0 0 0 2px var(--line), 0 7px 0 rgba(0, 0, 0, .3); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.steps div { display: flex; align-items: center; gap: 12px; background: var(--glass); border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; font-weight: 900; font-size: 1.1rem; line-height: 1.2; }
+.steps b { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 1.4rem; background: linear-gradient(var(--gold1), var(--gold2)); color: var(--goldInk); }
+.steps u { text-decoration-color: var(--gold1); text-decoration-thickness: 3px; }
+#hrBoard .person { font-size: 1.25rem; padding: 14px 20px; }
+#hrBoard .people { gap: 12px; }
 .addrow { display: flex; gap: 10px; }
 .addrow input {
   flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 800; font-size: 1.25rem; color: var(--ice); background: rgba(10, 6, 40, .45);
@@ -513,7 +519,7 @@ ol.loop b { color: var(--gold1); }
 
   <div id="hrBoard" class="panel bare" style="max-width:1000px" hidden>
     <button id="hrMain" class="cta">Tirer l'homme noir</button>
-    <p class="lead" style="font-size:.95rem;text-align:center">Appuie sur un prénom quand il se fait attraper (ou pour annuler une erreur).</p>
+    <div class="steps"><div><b>1</b><span>Après la traversée, touche les prénoms <u>attrapés</u></span></div><div><b>2</b><span>Tire le héros suivant</span></div></div>
     <div class="board">
       <div class="col"><h3>Survivants <span id="hrSurvN">0</span></h3><div class="people" id="hrSurv"></div></div>
       <div class="col"><h3>Hommes noirs <span id="hrBlackN">0</span></h3><div class="people" id="hrBlack"></div></div>
@@ -555,6 +561,10 @@ ol.loop b { color: var(--gold1); }
     return out;
   }
   var ROSTER = "bg-players";
+  (function () {
+    var DAY = "Noah\nEline\nLuca\nAléa\nAudric\nAlessandro\nJuba\nZoé\nAlix\nAnais\nAlessio\nAlice\nLéo\nArthur\nLouis\nTinmar";
+    try { if (localStorage.getItem("bg-roster-preload") !== "1") { localStorage.setItem(ROSTER, JSON.stringify(DAY)); localStorage.removeItem("bg-heros"); localStorage.setItem("bg-roster-preload", "1"); } } catch (e) {}
+  })();
 
   /* ---------------- Accueil : titre géant ajusté à la tuile, icône qui le chevauche ---------------- */
   function fitTiles() {
