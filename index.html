@@ -270,6 +270,24 @@ ol.loop b { color: var(--gold1); }
 .status.jackpot .big { color: var(--gold1); animation: flash .25s steps(2) infinite; }
 .status.bad .big { color: #FF9C93; }
 .status.has-timer { gap: 6px; }
+.fxo {
+  position: absolute; inset: 0; z-index: 20; display: grid; grid-template-rows: 1fr auto 1fr; align-items: center; justify-items: center; text-align: center;
+  background: radial-gradient(60% 40% at 50% 50%, rgba(72, 224, 255, .18), transparent 70%), rgba(12, 8, 46, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: fxin .35s ease-out;
+}
+@keyframes fxin { from { opacity: 0; } to { opacity: 1; } }
+.fxo-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fxo-side.top { transform: rotate(180deg); }
+.fxo-lbl { font-family: var(--display); font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+.fxo-lbl small { display: block; font-family: var(--body); font-weight: 900; font-size: .42em; text-transform: none; opacity: .85; margin-top: 6px; text-shadow: none; }
+.fxo-n { font-family: var(--display); font-weight: 400; font-size: clamp(7rem, min(26vw, 17vh), 12rem); line-height: .85; font-variant-numeric: tabular-nums; text-shadow: 0 8px 0 rgba(0, 0, 0, .35); }
+.fxo.hurry .fxo-n { color: var(--gold1); animation: tick 1s ease-out infinite; }
+.fxo-ring { --p: 1; --c: #48E0FF; width: clamp(200px, 30vh, 300px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--c) calc(var(--p) * 360deg), rgba(255, 255, 255, .12) 0); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
+.fxo-ring::before { content: ""; grid-area: 1 / 1; width: 84%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2A2380, #0E0A3A); }
+.fxo-ico { grid-area: 1 / 1; width: 62%; aspect-ratio: 1; display: grid; place-items: center; z-index: 1; }
+.fxo-ico img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+.fxo.b .fxo-ring { --c: #4FA3FF; } .fxo.r .fxo-ring { --c: #FF5A4D; }
 .timer { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
 .timer img { width: clamp(64px, 9vh, 96px); height: clamp(64px, 9vh, 96px); object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
 .timer b { font-family: var(--display); font-weight: 400; font-size: clamp(4rem, min(14vw, 9vh), 6.5rem); line-height: .9; font-variant-numeric: tabular-nums; text-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
@@ -519,6 +537,11 @@ ol.loop b { color: var(--gold1); }
       <div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div>
       <span class="pointer l"></span><span class="pointer r"></span></div></div></div>
     <div class="half" data-team="r"></div>
+    <div class="fxo" id="csFx" hidden>
+      <div class="fxo-side top"><div class="fxo-lbl"></div><b class="fxo-n"></b></div>
+      <div class="fxo-mid"><div class="fxo-ring"><div class="fxo-ico"></div></div></div>
+      <div class="fxo-side"><b class="fxo-n"></b><div class="fxo-lbl"></div></div>
+    </div>
     <button class="exit mini" aria-label="Maintenir pour quitter"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 M6 9 V20 H18 V9" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </section>
@@ -566,8 +589,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261211-223518";
-window.__BG_VER = "3.16";
+window.__BG_BUILD = "20261211-224358";
+window.__BG_VER = "3.17";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -911,7 +934,7 @@ window.__BG_VER = "3.16";
     { id: "rate", w: 34, sym: null, tier: "fail", pay: "Rien ne se passe", title: "Raté", big: function () { return "Raté !"; }, small: function () { return ""; }, vo: function () { return "rate"; }, say: function () { return "Raté !"; } },
     { id: "heart", w: 14, sym: "heart", tier: "win", pay: "Un de tes prisonniers revient", title: "Prisonnier libéré", big: function () { return "Libéré !"; }, small: function () { return "1 prisonnier revient"; }, vo: function (t) { return "heart_" + t; }, say: function (T) { return "Un prisonnier des " + T + " revient en jeu !"; } },
     { id: "ball", w: 10, sym: "ball", tier: "win", pay: "L'adversaire te passe une balle", title: "Balle offerte", big: function () { return "+1 balle"; }, small: function (T, O) { return "offerte par les " + O; }, vo: function (t) { return "ball_" + t; }, say: function (T, O) { return "Les " + O + " donnent une balle aux " + T + " !"; } },
-    { id: "shield", w: 8, sym: "shield", tier: "big", secs: 20, fx: "shield", pay: "Le lanceur est intouchable 20 s", title: "Bouclier", big: function () { return "Bouclier !"; }, small: function () { return "lanceur intouchable"; }, vo: function () { return "shield"; }, say: function () { return "Bouclier ! Le lanceur est intouchable pendant 20 secondes !"; } },
+    { id: "shield", w: 8, sym: "shield", tier: "big", secs: 20, fx: "shield", pay: "Le lanceur est intouchable 20 s", title: "Bouclier", big: function () { return "Bouclier !"; }, small: function (T) { return "lanceur des " + T + " intouchable"; }, vo: function () { return "shield"; }, say: function () { return "Bouclier ! Le lanceur est intouchable pendant 20 secondes !"; } },
     { id: "bag", w: 6, sym: "bag", tier: "big", pay: "L'adversaire te donne toutes ses balles", title: "Braquage", big: function () { return "Braquage !"; }, small: function (T, O) { return "les " + O + " donnent tout"; }, vo: function (t) { return "bag_" + t; }, say: function (T, O) { return "Braquage ! Les " + O + " donnent toutes leurs balles aux " + T + " !"; } },
     { id: "seven", w: 5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function () { return "tout le monde revient"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
     { id: "diamond", w: 5, sym: "diamond", tier: "jackpot", secs: 20, fx: "diamond", pay: "Toute ton équipe est intouchable 20 s", title: "Jackpot · Invincibles", big: function () { return "Invincibles !"; }, small: function (T) { return "les " + T + " sont intouchables"; }, vo: function (t) { return "diamond_" + t; }, say: function (T) { return "Jackpot ! Les " + T + " sont invincibles pendant 20 secondes !"; } },
@@ -931,6 +954,7 @@ window.__BG_VER = "3.16";
   /* ---------------- Voix de l'annonceur (clips enregistrés, lus par l'enceinte) ---------------- */
   var VO = { keys: ["open", "ready", "press_b", "press_r", "rate", "almost", "heart_b", "heart_r", "ball_b", "ball_r", "shield", "bag_b", "bag_r", "seven_b", "seven_r", "diamond_b", "diamond_r", "skull", "snow_b", "snow_r", "left10", "n5", "n4", "n3", "n2", "n1", "end_shield", "end_diamond", "end_snow"], buf: {}, src: null, loading: false };
   function loadVoices() {
+    if (!USE_REC) return;
     if (VO.loading) return; VO.loading = true; var c = ac(); if (!c) return;
     VO.keys.forEach(function (k) {
       fetch("voice/" + k + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
@@ -939,9 +963,11 @@ window.__BG_VER = "3.16";
     });
   }
   /* joue un clip ; si le clip manque, la voix du téléphone lit le texte de secours */
+  /* voix : false = voix de synthèse de l'iPad ; true = fichiers enregistrés dans voice/<clé>.mp3 */
+  var USE_REC = false;
   function announce(key, fallback) {
     if (!voiceOn) return;
-    var c = ac(), b = VO.buf[key];
+    var c = ac(), b = USE_REC && VO.buf[key];
     if (c && b) {
       try { if (VO.src) VO.src.stop(); } catch (e) {}
       var s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1.35; s.buffer = b; s.connect(g); g.connect(A.out); s.start(); VO.src = s; return;
@@ -987,7 +1013,7 @@ window.__BG_VER = "3.16";
     function idle() { reelSets().forEach(function (set) { set.forEach(function (r, i) { setStrip(r, [rnd(SYMS), cur[i], rnd(SYMS)], 1, false); }); }); }
     /* message des deux côtés ; pendant un bonus, un grand chrono avec l'icône du bonus */
     function status(big, small, cls) {
-      var timer = fx ? '<div class="timer ' + fx.team + (fx.left <= 5 ? " hurry" : "") + '">' + SVG[FXICON[fx.kind]] + '<b>' + fx.left + '</b></div>' : "";
+      var timer = "";
       halves.forEach(function (h) { var s = h.querySelector(".status"); s.className = "status" + (cls ? " " + cls : "") + (fx ? " has-timer" : ""); s.innerHTML = '<div class="big">' + esc(big) + '</div><div class="small">' + esc(small || "") + '</div>' + timer; });
     }
     function pulls(live, chosen, note) {
@@ -1050,6 +1076,18 @@ window.__BG_VER = "3.16";
       status(o.big(T, O), o.small(T, O), cls);
       later(function () { wait(false); }, hold);
     }
+    function drawFx() {
+      var o = $("csFx");
+      if (!fx || !fx.started) { o.hidden = true; return; }
+      if (o.hidden) {
+        o.hidden = false; o.className = "fxo " + fx.team;
+        o.querySelector(".fxo-ico").innerHTML = '<img src="img/' + { shield: "shield", diamond: "diamond", snow: "snow" }[fx.kind] + '.webp" alt="">';
+        o.querySelectorAll(".fxo-lbl").forEach(function (l) { l.innerHTML = esc(fx.big) + '<small>' + esc(fx.small) + '</small>'; });
+      }
+      o.classList.toggle("hurry", fx.left <= 5);
+      o.querySelectorAll(".fxo-n").forEach(function (n) { n.textContent = fx.left; });
+      o.querySelector(".fxo-ring").style.setProperty("--p", Math.max(0, Math.min(1, (fx.end - Date.now()) / (fx.total * 1000))));
+    }
     function runFx() {
       if (!fx) return;
       clearInterval(fxTimer); fx.started = true;
@@ -1062,15 +1100,15 @@ window.__BG_VER = "3.16";
           else if (left >= 1 && left <= 5) { announce("n" + left, String(left)); SFX.beep(); }
         }
         if (left <= 0) {
-          var kind = fx.kind; fx = null; clearInterval(fxTimer);
+          var kind = fx.kind; fx = null; clearInterval(fxTimer); drawFx();
           SFX.end(); announce("end_" + kind, { shield: "Fin du bouclier !", diamond: "Fin de l'invincibilité !", snow: "Fin du gel, vous pouvez tirer !" }[kind]);
           status("Fin du bonus", "", "");
           later(function () { wait(false); }, 2500);
           return;
         }
-        status(fx.big, fx.small, fx.cls);
+        status(fx.big, fx.small, fx.cls); drawFx();
       };
-      tickFx(); fxTimer = setInterval(tickFx, 200);
+      tickFx(); fxTimer = setInterval(tickFx, 100);
     }
     $("csStart").addEventListener("click", function () {
       voiceOn = $("csVoice").checked; ac(); loadVoices();
@@ -1087,7 +1125,7 @@ window.__BG_VER = "3.16";
         loadVoices(); $("csSetupWrap").hidden = true; $("csGame").hidden = false; $("casino").classList.add("locked"); idle(); wait(false);
       },
       enter: function () { $("csSetupWrap").hidden = false; $("csGame").hidden = true; $("casino").classList.remove("locked"); $("casino").scrollTop = 0; loadVoices(); },
-      stop: function () { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; clearInterval(fxTimer); fx = null; state = "off"; voiceOn = true; try { if (VO.src) VO.src.stop(); } catch (e) {} }
+      stop: function () { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; clearInterval(fxTimer); fx = null; $("csFx").hidden = true; state = "off"; voiceOn = true; try { if (VO.src) VO.src.stop(); } catch (e) {} }
     };
   })();
 
