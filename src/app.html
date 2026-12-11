@@ -265,6 +265,12 @@ ol.loop b { color: var(--gold1); }
   animation: fxin .35s ease-out;
 }
 @keyframes fxin { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fxpop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+@keyframes fxup { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes fxdown { from { opacity: 0; transform: rotate(180deg) translateY(18px) scale(.9); } to { opacity: 1; transform: rotate(180deg); } }
+.fxo-ring { animation: fxpop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.fxo-side { animation: fxup .4s .3s ease-out both; }
+.fxo-side.top { animation-name: fxdown; }
 .fxo-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .fxo-side.top { transform: rotate(180deg); }
 .fxo-lbl { font-family: var(--display); font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
@@ -1051,10 +1057,10 @@ ol.loop b { color: var(--gold1); }
       else SFX.malus();
       if (o.secs) {
         /* bonus chronométré : résultat + grand chrono restent affichés, la machine est bloquée */
-        fx = { kind: o.fx, team: t, end: Date.now() + o.secs * 1000 + 4000, left: o.secs, total: o.secs, big: o.big(T, O), small: o.small(T, O), cls: cls, started: false };
+        fx = { kind: o.fx, team: t, end: Date.now() + o.secs * 1000 + 1200, left: o.secs, total: o.secs, big: o.big(T, O), small: o.small(T, O), cls: cls, started: false };
         status(fx.big, fx.small, cls); pulls(false, null, "Bonus en cours");
-        later(runFx, 4000); /* le chrono part après l'annonce */
-        fx.end = Date.now() + 4000 + o.secs * 1000;
+        later(runFx, 1200); /* 1,2 s pour voir les 3 symboles alignés, puis le chrono */
+        fx.end = Date.now() + 1200 + o.secs * 1000;
         return;
       }
       status(o.big(T, O), o.small(T, O), cls);
