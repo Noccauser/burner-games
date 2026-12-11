@@ -327,6 +327,7 @@ ol.loop b { color: var(--gold1); }
 .judge button svg { width: clamp(64px, 11vw, 96px); height: auto; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .2)); }
 .judge button[data-r="ok"] { background: linear-gradient(#3FE07A, #14A64B); }
 .judge button[data-r="pass"] { background: linear-gradient(#FFB43A, #F07C00); }
+.judge button small.spacer { visibility: hidden; }
 .judge button small { font-family: var(--body); font-weight: 900; font-size: 1.05rem; text-transform: none; opacity: .9; }
 .word {
   background: #FFFFFF; color: #1A1450; border-radius: 26px; padding: clamp(18px, 3vh, 30px) 14px; font-family: var(--display); text-transform: uppercase;
@@ -769,7 +770,7 @@ ol.loop b { color: var(--gold1); }
       var el = L.el, body = "";
       if (L.state === "first") body = '<button class="big go" data-a="go">Premier coureur<small>Appuie pour voir ton mot</small></button>';
       else if (L.state === "waiting") body = '<p>Mime en cours…</p><button class="big go" data-a="go">Coureur suivant<small>Appuie en arrivant</small></button>';
-      else if (L.state === "judge") body = '<div class="ask">Le mot d\'avant ?</div><div class="judge"><button data-r="ok"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 L10 18 L19.5 6.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trouvé</button><button data-r="pass"><svg viewBox="0 0 24 24"><path d="M5 12 H18 M13 6.5 L18.5 12 L13 17.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pas trouvé<small>nouveau mot</small></button></div>';
+      else if (L.state === "judge") body = '<div class="ask">Le mot d\'avant ?</div><div class="judge"><button data-r="ok"><svg viewBox="0 0 24 24"><path d="M4.5 12.5 L10 18 L19.5 6.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trouvé<small class="spacer">nouveau mot</small></button><button data-r="pass"><svg viewBox="0 0 24 24"><path d="M5 12 H18 M13 6.5 L18.5 12 L13 17.5" stroke="#FFFFFF" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pas trouvé<small>nouveau mot</small></button></div>';
       else if (L.state === "show") body = '<p class="note">' + esc(L.note) + '</p><div class="word" style="--n:' + longest(L.word) + '">' + esc(L.word) + '</div><div class="wbar"><i></i></div><button class="big" data-a="hide" style="padding:14px">Compris !</button>';
       el.innerHTML = head(L) + '<div class="lane-body">' + body + '</div>';
       el.querySelectorAll("button").forEach(function (b) { arm(b, L.state === "show" ? 900 : 650); });
