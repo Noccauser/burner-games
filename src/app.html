@@ -372,6 +372,7 @@ ol.loop b { color: var(--gold1); }
 .steps u { text-decoration-color: var(--gold1); text-decoration-thickness: 3px; }
 #hrBoard .person { font-size: 1.25rem; padding: 14px 20px; }
 #hrBoard .people { gap: 12px; }
+#hrMain.main { font-size: clamp(1.8rem, 4.6vw, 2.4rem); padding: 26px 22px; border-radius: 24px; }
 .addrow { display: flex; gap: 10px; }
 .addrow input {
   flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 800; font-size: 1.25rem; color: var(--ice); background: rgba(10, 6, 40, .45);
@@ -518,13 +519,12 @@ ol.loop b { color: var(--gold1); }
   </div>
 
   <div id="hrBoard" class="panel bare" style="max-width:1000px" hidden>
-    <button id="hrMain" class="cta">Tirer l'homme noir</button>
-    <div class="steps"><div><b>1</b><span>Après la traversée, touche les prénoms <u>attrapés</u></span></div><div><b>2</b><span>Tire le héros suivant</span></div></div>
+    <div class="steps" style="margin-top:10px"><div><b>1</b><span>Après la traversée, touche les prénoms <u>attrapés</u></span></div><div><b>2</b><span>Tire le héros suivant</span></div></div>
     <div class="board">
       <div class="col"><h3>Survivants <span id="hrSurvN">0</span></h3><div class="people" id="hrSurv"></div></div>
       <div class="col"><h3>Hommes noirs <span id="hrBlackN">0</span></h3><div class="people" id="hrBlack"></div></div>
     </div>
-    <form class="addrow" id="hrAddLive"><input id="hrInputLive" type="text" placeholder="Ajouter un joueur arrivé en retard" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="cta blue" type="submit">Ajouter</button></form>
+    <button id="hrMain" class="cta main">Tirer l'homme noir</button>
     <p class="halloffame" id="hrHall"></p>
     <button id="hrReset" class="link">Nouvelle partie (tout le monde redevient survivant)</button>
     <button id="hrEdit" class="link">Modifier la liste des joueurs</button>
@@ -562,8 +562,13 @@ ol.loop b { color: var(--gold1); }
   }
   var ROSTER = "bg-players";
   (function () {
-    var DAY = "Noah\nEline\nLuca\nAléa\nAudric\nAlessandro\nJuba\nZoé\nAlix\nAnais\nAlessio\nAlice\nLéo\nArthur\nLouis\nTinmar";
+    var DAY = "Noah\nEline\nLuca\nAléa\nAudric\nAlessandro\nJuba\nZoé\nAlix\nAnaïs\nAlessio\nAlice\nLéo\nArthur\nLouis\nTinmar";
     try { if (localStorage.getItem("bg-roster-preload") !== "1") { localStorage.setItem(ROSTER, JSON.stringify(DAY)); localStorage.removeItem("bg-heros"); localStorage.setItem("bg-roster-preload", "1"); } } catch (e) {}
+    try { /* Anais → Anaïs (pour que la voix le prononce bien) */
+      var r = JSON.parse(localStorage.getItem(ROSTER) || "null"); if (typeof r === "string") localStorage.setItem(ROSTER, JSON.stringify(r.replace(/^Anais$/m, "Anaïs")));
+      var h = JSON.parse(localStorage.getItem("bg-heros") || "null");
+      if (h && h.players) { h.players = h.players.map(function (n) { return n === "Anais" ? "Anaïs" : n; }); if (h.black && h.black.Anais) { h.black["Anaïs"] = true; delete h.black.Anais; } localStorage.setItem("bg-heros", JSON.stringify(h)); }
+    } catch (e) {}
   })();
 
   /* ---------------- Accueil : titre géant ajusté à la tuile, icône qui le chevauche ---------------- */
@@ -655,6 +660,22 @@ ol.loop b { color: var(--gold1); }
       if (interrupt) speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; if (frVoice) u.voice = frVoice; u.rate = 1.05; u.pitch = 1.05; u.volume = 1;
       speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  /* annonce en 2 temps : « L'homme noir est… » petite pause, puis le prénom bien détaché */
+  function sayName(intro, name, outro) {
+    if (!voiceOn) return;
+    try {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      function U(t, rate) { var u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; if (frVoice) u.voice = frVoice; u.rate = rate; u.pitch = 1.05; u.volume = 1; return u; }
+      var a = U(intro, 1), fired = false;
+      function next() {
+        if (fired) return; fired = true;
+        setTimeout(function () { speechSynthesis.speak(U(name, .82)); if (outro) setTimeout(function () { speechSynthesis.speak(U(outro, 1.05)); }, 250); }, 380);
+      }
+      a.onend = next; setTimeout(next, 600 + intro.length * 75);
+      speechSynthesis.speak(a);
     } catch (e) {}
   }
   function hush() { try { speechSynthesis.cancel(); } catch (e) {} }
@@ -1073,12 +1094,12 @@ ol.loop b { color: var(--gold1); }
       var noBlack = !st.players.some(function (p) { return st.black[p]; });
       if (noBlack) {
         drawFrom(surv, "L'homme noir est…", function (w) {
-          st.black[w] = true; save(); speak(w + " est l'homme noir !", true);
+          st.black[w] = true; save(); sayName("L'homme noir est", w + " !");
           $("hrOk").hidden = false; arm($("hrOk"), 900);
         });
       } else if (surv.length > 1) {
         drawFrom(surv, "Le tirage désigne…", function (w) {
-          $("hrName").dataset.w = w; speak(w + ". Héros, ou poule mouillée ?", true);
+          $("hrName").dataset.w = w; sayName("Le tirage désigne", w + " !", "Héros, ou poule mouillée ?");
           $("hrChoice").hidden = false; arm($("hrHero"), 900); arm($("hrChicken"), 900);
         });
       }
@@ -1110,22 +1131,24 @@ ol.loop b { color: var(--gold1); }
       var b = e.target.closest(".person"); if (!b) return; var n = b.dataset.x;
       roster = roster.filter(function (x) { return x !== n; }); drawRoster();
     });
-    $("hrAddLive").addEventListener("submit", function (e) {
-      e.preventDefault(); var inp = $("hrInputLive"), added = 0;
-      splitNames(inp.value).forEach(function (n) { if (!has(st.players, n)) { st.players.push(n); added++; } if (!has(roster, n)) roster.push(n); });
-      inp.value = ""; inp.blur(); if (added) { SFX.press(); save(); store(ROSTER, roster.join("\n")); board(); }
-    });
-    $("hrEdit").addEventListener("click", function () { roster = st.players.slice(); drawRoster(); view("hrSetup"); });
+    var editing = false;
+    function setEditing(on) { editing = on; $("hrStart").textContent = on ? "Revenir à la partie" : "Commencer"; }
+    $("hrEdit").addEventListener("click", function () { roster = st.players.slice(); drawRoster(); setEditing(true); view("hrSetup"); });
     $("hrStart").addEventListener("click", function () {
       var pending = splitNames($("hrInput").value); pending.forEach(function (n) { if (!has(roster, n)) roster.push(n); }); $("hrInput").value = ""; drawRoster();
       var names = roster.slice();
       if (names.length < 3) { $("hrErr").textContent = "Il faut au moins 3 joueurs."; $("hrErr").hidden = false; return; }
       $("hrErr").hidden = true; store(ROSTER, names.join("\n"));
-      st = { players: names, black: {}, heroes: {} }; save(); board(); view("hrBoard");
+      if (editing && st) {
+        /* on garde qui est homme noir et les héros ; les nouveaux arrivent en survivants */
+        var black = {}, heroes = {}; names.forEach(function (n) { if (st.black[n]) black[n] = true; if (st.heroes[n]) heroes[n] = st.heroes[n]; });
+        st = { players: names, black: black, heroes: heroes };
+      } else st = { players: names, black: {}, heroes: {} };
+      setEditing(false); save(); board(); view("hrBoard");
     });
     $("hrReset").addEventListener("click", function () { st.black = {}; save(); board(); });
     modes.heros = {
-      enter: function () { $("hrDraw").hidden = true; roster = parseNames(load(ROSTER, "")); drawRoster(); if (st && st.players && st.players.length > 2) { board(); view("hrBoard"); } else view("hrSetup"); },
+      enter: function () { $("hrDraw").hidden = true; setEditing(false); roster = parseNames(load(ROSTER, "")); drawRoster(); if (st && st.players && st.players.length > 2) { board(); view("hrBoard"); } else view("hrSetup"); },
       stop: function () { timers.forEach(clearTimeout); timers = []; $("hrDraw").hidden = true; }
     };
   })();
