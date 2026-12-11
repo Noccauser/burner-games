@@ -566,8 +566,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261211-221814";
-window.__BG_VER = "3.14";
+window.__BG_BUILD = "20261211-222030";
+window.__BG_VER = "3.15";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -885,7 +885,14 @@ window.__BG_VER = "3.14";
       $("rlSetupWrap").hidden = true; $("rlGame").hidden = false; $("relais").classList.add("locked");
     }
     $("rlStart").addEventListener("click", start);
+    function rlLive() { return !$("rlGame").hidden && !over; }
     modes.relais = {
+      busy: function () { return rlLive() && ["b", "r"].some(function (t) { return lanes[t] && lanes[t].state === "show"; }); },
+      snap: function () { return rlLive() ? { target: target, b: { score: lanes.b.score, state: lanes.b.state }, r: { score: lanes.r.score, state: lanes.r.state } } : null; },
+      resume: function (sn) {
+        target = sn.target; document.querySelectorAll("#rlTarget .chip").forEach(function (x) { x.setAttribute("aria-pressed", Number(x.dataset.v) === target ? "true" : "false"); });
+        start(); ["b", "r"].forEach(function (t) { var L = lanes[t]; L.score = sn[t].score; L.state = sn[t].state === "first" ? "first" : "waiting"; render(L); });
+      },
       enter: function () { timers.forEach(clearTimeout); $("rlSetupWrap").hidden = false; $("rlGame").hidden = true; $("relais").classList.remove("locked"); },
       stop: function () { timers.forEach(clearTimeout); timers = []; over = true; }
     };
@@ -1070,7 +1077,15 @@ window.__BG_VER = "3.14";
       $("csSetupWrap").hidden = true; $("csGame").hidden = false; $("casino").classList.add("locked");
       idle(); SFX.fanfare(); later(function () { announce("open", "Le casino est ouvert !"); }, 300); wait(true);
     });
+    function csLive() { return !$("csGame").hidden && state !== "off"; }
     modes.casino = {
+      busy: function () { return csLive() && (state !== "wait" || !!fx); },
+      snap: function () { return csLive() ? { pace: pace, voice: voiceOn } : null; },
+      resume: function (sn) {
+        pace = sn.pace; voiceOn = sn.voice; $("csVoice").checked = sn.voice;
+        document.querySelectorAll("#csPace .chip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === pace.join(",") ? "true" : "false"); });
+        loadVoices(); $("csSetupWrap").hidden = true; $("csGame").hidden = false; $("casino").classList.add("locked"); idle(); wait(false);
+      },
       enter: function () { $("csSetupWrap").hidden = false; $("csGame").hidden = true; $("casino").classList.remove("locked"); $("casino").scrollTop = 0; loadVoices(); },
       stop: function () { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; clearInterval(fxTimer); fx = null; state = "off"; voiceOn = true; try { if (VO.src) VO.src.stop(); } catch (e) {} }
     };
@@ -1158,6 +1173,7 @@ window.__BG_VER = "3.14";
     });
     $("hrReset").addEventListener("click", function () { st.black = {}; st.pick = null; save(); board(); });
     modes.heros = {
+      busy: function () { return !$("hrDraw").hidden; },
       enter: function () { $("hrDraw").hidden = true; setEditing(false); roster = parseNames(load(ROSTER, "")); drawRoster(); if (st && st.players && st.players.length > 2) { board(); view("hrBoard"); } else view("hrSetup"); },
       stop: function () { timers.forEach(clearTimeout); timers = []; $("hrDraw").hidden = true; }
     };
@@ -1173,14 +1189,33 @@ window.__BG_VER = "3.14";
   hideHostBadge();
   try { new MutationObserver(hideHostBadge).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 
+  window.__bgSnap = function () { var m = modes[current]; return { screen: current, busy: !!(m && m.busy && m.busy()), snap: m && m.snap ? m.snap() : null, at: Date.now() }; };
+  /* après une mise à jour : on revient exactement où on était */
+  try {
+    var rs = JSON.parse(sessionStorage.getItem("bg-resume") || "null"); sessionStorage.removeItem("bg-resume");
+    if (rs && rs.screen && rs.screen !== "home" && modes[rs.screen] && Date.now() - rs.at < 60000) {
+      show(rs.screen); if (modes[rs.screen].enter) modes[rs.screen].enter();
+      if (rs.snap && modes[rs.screen].resume) modes[rs.screen].resume(rs.snap);
+    }
+  } catch (e) {}
+  /* iPad : le son ne marche qu'après un premier toucher, on le débloque au premier contact */
+  document.addEventListener("pointerdown", function unlock() {
+    ac(); try { if (A.ctx && A.ctx.state === "suspended") A.ctx.resume(); var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    document.removeEventListener("pointerdown", unlock, true);
+  }, true);
+
   /* version installée : hors ligne + mise à jour automatique */
   if (window.__BG_VER) $("verLabel").textContent = "v" + window.__BG_VER;
   if (window.__BG_PWA && location.protocol === "https:") {
     var swReg = null, pending = false;
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { swReg = r; }).catch(function () {});
     function applyUpdate() {
-      /* jamais en pleine partie : on attend le retour à l'accueil */
-      if (current !== "home") { pending = true; return; }
+      /* mise à jour partout, sauf à un moment critique (mot affiché, rouleaux qui tournent, bonus, tirage, saisie) */
+      var ae = document.activeElement, m = modes[current];
+      if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { pending = true; return; }
+      if (m && m.busy && m.busy()) { pending = true; return; }
+      pending = false;
+      try { sessionStorage.setItem("bg-resume", JSON.stringify({ screen: current, snap: m && m.snap ? m.snap() : null, at: Date.now() })); } catch (e) {}
       /* garde-fou : si le serveur renvoie encore l'ancienne page, on ne recharge pas en boucle */
       try {
         var last = JSON.parse(sessionStorage.getItem("bg-reload") || "{}");
