@@ -300,11 +300,11 @@ ol.loop b { color: var(--gold1); }
 .fxo.card .fxo-lbl small { font-size: .4em; max-width: 34ch; margin: 10px auto 0; }
 .fxo.jackpot .fxo-ring { --c: var(--gold1); box-shadow: 0 0 60px rgba(255, 214, 77, .55), 0 14px 40px rgba(0, 0, 0, .45); }
 .fxo.jackpot .fxo-lbl { color: var(--gold1); }
-.fxo.card:not(.jackpot) .fxo-ring { background: none; box-shadow: none; }
+.fxo.card:not(.jackpot) .fxo-ring { width: clamp(230px, 31vh, 310px); height: clamp(230px, 31vh, 310px); aspect-ratio: auto; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .18), inset 0 6px 0 rgba(255, 255, 255, .25), 0 14px 40px rgba(0, 0, 0, .45); }
+.fxo.card.b:not(.jackpot) .fxo-ring { background: radial-gradient(circle at 50% 30%, #6FB4FF, var(--teamB) 55%, var(--teamBDeep)); }
+.fxo.card.r:not(.jackpot) .fxo-ring { background: radial-gradient(circle at 50% 30%, #FF8C80, var(--teamR) 55%, var(--teamRDeep)); }
 .fxo.card:not(.jackpot) .fxo-ring::before { display: none; }
-.fxo.card:not(.jackpot) .fxo-ico { width: 100%; }
-.fxo.card.b:not(.jackpot) { background: radial-gradient(55% 40% at 50% 50%, rgba(255, 255, 255, .28), transparent 70%), linear-gradient(175deg, var(--teamB), var(--teamBDeep)); }
-.fxo.card.r:not(.jackpot) { background: radial-gradient(55% 40% at 50% 50%, rgba(255, 255, 255, .28), transparent 70%), linear-gradient(175deg, var(--teamR), var(--teamRDeep)); }
+.fxo.card:not(.jackpot) .fxo-ico { width: 104%; height: 104%; }
 .fxo.malus .fxo-ring { animation: fxpop .6s cubic-bezier(.2, 1.4, .4, 1) both, shake .5s .55s ease-in-out; }
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-10px, 4px); } 40% { transform: translate(9px, -5px); } 60% { transform: translate(-7px, 3px); } 80% { transform: translate(5px, -2px); } }
 .timer { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
@@ -608,8 +608,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261211-231434";
-window.__BG_VER = "3.20";
+window.__BG_BUILD = "20261211-231744";
+window.__BG_VER = "3.21";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
