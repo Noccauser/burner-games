@@ -375,7 +375,10 @@ ol.loop b { color: var(--gold1); }
 #hrBoard:not([hidden]) { flex: 1 0 auto; display: grid; grid-template-rows: 1fr auto 1fr; gap: 0; }
 .hr-core { grid-row: 2; display: flex; flex-direction: column; gap: 16px; }
 .hr-links { grid-row: 3; align-self: start; display: flex; flex-direction: column; gap: 4px; padding-top: 28px; }
-#hrMain.main { font-size: clamp(1.8rem, 4.6vw, 2.4rem); padding: 26px 22px; border-radius: 24px; }
+#hrMain.main { font-size: clamp(1.8rem, 4.6vw, 2.4rem); padding: 26px 40px; border-radius: 24px; width: min(560px, 72%); align-self: center; margin-top: 18px; }
+#hrBoard .person.pick { display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 0 #0B3F8C, 0 0 0 3px var(--gold1); }
+#hrBoard .person.pick img { width: 30px; height: 30px; margin: -6px -4px -6px -8px; }
+.draw-q { font-family: var(--display); font-size: clamp(1.8rem, 5vw, 2.8rem); text-transform: uppercase; color: var(--ice); text-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
 .addrow { display: flex; gap: 10px; }
 .addrow input {
   flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 800; font-size: 1.25rem; color: var(--ice); background: rgba(10, 6, 40, .45);
@@ -531,7 +534,6 @@ ol.loop b { color: var(--gold1); }
     <button id="hrMain" class="cta main">Tirer l'homme noir</button>
     </div>
     <div class="hr-links">
-    <p class="halloffame" id="hrHall"></p>
     <button id="hrReset" class="link">Nouvelle partie (tout le monde redevient survivant)</button>
     <button id="hrEdit" class="link">Modifier la liste des joueurs</button>
     </div>
@@ -541,11 +543,7 @@ ol.loop b { color: var(--gold1); }
     <img class="draw-ico" src="img/cape.webp" alt="">
     <span class="eyebrow" id="hrEyebrow">Tirage…</span>
     <div class="drawn" id="hrName"></div>
-    <div class="choice" id="hrChoice" hidden>
-      <button class="hero-btn" id="hrHero">Héros</button>
-      <button class="chicken-btn" id="hrChicken">Poule mouillée</button>
-    </div>
-    <button class="cta" id="hrOk" hidden>Continuer</button>
+    <div class="draw-q" id="hrQ" hidden>Héros ou poule mouillée ?</div>
   </div>
 </section>
 
@@ -1070,15 +1068,13 @@ ol.loop b { color: var(--gold1); }
     function view(v) { ["hrSetup", "hrBoard"].forEach(function (s) { $(s).hidden = s !== v; }); }
     function board() {
       var surv = st.players.filter(function (p) { return !st.black[p]; }), blk = st.players.filter(function (p) { return st.black[p]; });
-      function chip(p, isBlack) { return '<button class="person' + (isBlack ? " black" : "") + (st.heroes[p] ? " hero" : "") + '" data-p="' + esc(p) + '">' + esc(p) + '</button>'; }
+      function chip(p, isBlack) { return '<button class="person' + (isBlack ? " black" : "") + (st.pick === p ? " pick" : "") + '" data-p="' + esc(p) + '">' + (st.pick === p ? '<img src="img/cape.webp" alt="">' : '') + esc(p) + '</button>'; }
       $("hrSurv").innerHTML = surv.map(function (p) { return chip(p, false); }).join(""); $("hrBlack").innerHTML = blk.map(function (p) { return chip(p, true); }).join("");
       $("hrSurvN").textContent = surv.length; $("hrBlackN").textContent = blk.length;
       var main = $("hrMain");
       if (!blk.length) { main.textContent = "Tirer l'homme noir"; main.disabled = false; }
       else if (surv.length > 1) { main.textContent = "Tirer le héros"; main.disabled = false; }
       else { main.textContent = surv.length === 1 ? surv[0] + " a gagné !" : "Partie finie"; main.disabled = true; }
-      var hall = Object.keys(st.heroes).map(function (p) { return "<b>" + esc(p) + "</b>" + (st.heroes[p] > 1 ? " ×" + st.heroes[p] : ""); });
-      $("hrHall").innerHTML = hall.length ? "Héros du jour : " + hall.join(" · ") : "";
       return surv;
     }
     function toggle(e) {
@@ -1087,7 +1083,7 @@ ol.loop b { color: var(--gold1); }
     }
     $("hrSurv").addEventListener("click", toggle); $("hrBlack").addEventListener("click", toggle);
     function drawFrom(pool, eyebrow, done) {
-      var ov = $("hrDraw"); ov.hidden = false; $("hrChoice").hidden = true; $("hrOk").hidden = true;
+      var ov = $("hrDraw"); ov.hidden = false; $("hrQ").hidden = true; ov.dataset.armed = String(Date.now() + 1e9);
       $("hrEyebrow").textContent = eyebrow; var nm = $("hrName"); nm.classList.remove("final");
       var winner = pool[rand(pool.length)], steps = 22, i = 0;
       SFX.roll(2.2);
@@ -1101,27 +1097,18 @@ ol.loop b { color: var(--gold1); }
       var noBlack = !st.players.some(function (p) { return st.black[p]; });
       if (noBlack) {
         drawFrom(surv, "L'homme noir est…", function (w) {
-          st.black[w] = true; save(); sayName("L'homme noir est", w + " !");
-          $("hrOk").hidden = false; arm($("hrOk"), 900);
+          st.black[w] = true; st.pick = null; save(); sayName("L'homme noir est", w + " !"); closeSoon(5000);
         });
       } else if (surv.length > 1) {
         drawFrom(surv, "Le tirage désigne…", function (w) {
-          $("hrName").dataset.w = w; sayName("Le tirage désigne", w + " !", "Héros, ou poule mouillée ?");
-          $("hrChoice").hidden = false; arm($("hrHero"), 900); arm($("hrChicken"), 900);
+          st.pick = w; save(); sayName("Le tirage désigne", w + " !", "Héros, ou poule mouillée ?");
+          $("hrQ").hidden = false; closeSoon(6000);
         });
       }
     });
-    $("hrHero").addEventListener("click", function () {
-      if (!armed(this)) return; var w = $("hrName").dataset.w; st.heroes[w] = (st.heroes[w] || 0) + 1; save();
-      $("hrChoice").hidden = true; $("hrEyebrow").textContent = "Traversée en solo !"; SFX.fanfare(); confetti(["#FFE46B", "#FFFFFF"], 2200);
-      speak(w + " y va en héros ! Tout le monde regarde !", true); $("hrOk").hidden = false; arm($("hrOk"), 900);
-    });
-    $("hrChicken").addEventListener("click", function () {
-      if (!armed(this)) return; var w = $("hrName").dataset.w;
-      $("hrChoice").hidden = true; $("hrEyebrow").textContent = "Poule mouillée…"; SFX.malus();
-      speak(w + " est une poule mouillée ! Tout le monde traverse.", true); $("hrOk").hidden = false; arm($("hrOk"), 900);
-    });
-    $("hrOk").addEventListener("click", function () { if (!armed(this)) return; $("hrDraw").hidden = true; board(); });
+    function closeDraw() { var ov = $("hrDraw"); if (ov.hidden) return; ov.hidden = true; board(); }
+    function closeSoon(ms) { $("hrDraw").dataset.armed = String(Date.now() + 1500); later(closeDraw, ms); }
+    $("hrDraw").addEventListener("click", function () { if (armed(this)) closeDraw(); });
     var roster = [];
     function splitNames(v) { return v.split(/[,;\n]+/).map(function (n) { n = n.trim().replace(/\s+/g, " "); return n ? n.charAt(0).toUpperCase() + n.slice(1) : ""; }).filter(Boolean); }
     function has(list, n) { return list.some(function (x) { return x.toLowerCase() === n.toLowerCase(); }); }
@@ -1153,7 +1140,7 @@ ol.loop b { color: var(--gold1); }
       } else st = { players: names, black: {}, heroes: {} };
       setEditing(false); save(); board(); view("hrBoard");
     });
-    $("hrReset").addEventListener("click", function () { st.black = {}; save(); board(); });
+    $("hrReset").addEventListener("click", function () { st.black = {}; st.pick = null; save(); board(); });
     modes.heros = {
       enter: function () { $("hrDraw").hidden = true; setEditing(false); roster = parseNames(load(ROSTER, "")); drawRoster(); if (st && st.players && st.players.length > 2) { board(); view("hrBoard"); } else view("hrSetup"); },
       stop: function () { timers.forEach(clearTimeout); timers = []; $("hrDraw").hidden = true; }
