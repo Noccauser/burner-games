@@ -609,8 +609,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-123227";
-window.__BG_VER = "3.25";
+window.__BG_BUILD = "20261213-123655";
+window.__BG_VER = "3.26";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -946,7 +946,7 @@ window.__BG_VER = "3.25";
   /* ================= CASINO ================= */
   var SVG = {};
   /* k = échelle et dy = décalage pour que tous les symboles paraissent de la même taille et bien centrés */
-  [["heart", "heart1", .96, "2%"], ["ball", "ball1", .9, "0%"], ["shield", "shield20", 1, "0%"], ["bag", "bag", 1.02, "-2%"], ["seven", "seven", 1.12, "0%"], ["diamond", "diamond", 1.1, "2%"], ["skull", "bomb", 1.24, "-5%"], ["snow", "noball10", 1, "0%"]].forEach(function (p) {
+  [["heart", "heart1", .96, "2%"], ["ball", "ball1", .9, "0%"], ["shield", "shield", 1, "0%"], ["bag", "bag", 1.02, "-2%"], ["seven", "seven", 1.12, "0%"], ["diamond", "diamond", 1.1, "2%"], ["skull", "bomb", 1.24, "-5%"], ["snow", "noball", 1, "0%"]].forEach(function (p) {
     SVG[p[0]] = '<img src="img/' + p[1] + '.webp" alt="" draggable="false" style="--k:' + p[2] + ';--dy:' + p[3] + '">';
   });
   Object.keys(SVG).forEach(function (k) { var i = new Image(); i.src = SVG[k].match(/src="([^"]+)"/)[1]; });
@@ -1105,7 +1105,7 @@ window.__BG_VER = "3.25";
       status(o.big(T, O), o.small(T, O), cls);
       later(function () { wait(false); }, hold);
     }
-    var FILE = { heart: "heart1", ball: "ball1", shield: "shield20", bag: "bag", seven: "seven", diamond: "diamond", skull: "bomb", snow: "noball10" };
+    var FILE = { heart: "heart1", ball: "ball1", shield: "shield", bag: "bag", seven: "seven", diamond: "diamond", skull: "bomb", snow: "noball" };
     function openFx(sym, team, big, small, extra) {
       var o = $("csFx"); o.hidden = false; o.className = "fxo " + team + (extra ? " " + extra : "");
       var K = { heart: [.96, 2], ball: [.9, 0], shield: [1, 0], bag: [1.3, -2], seven: [1.12, 0], diamond: [1.1, 2], skull: [1.24, -5], snow: [1, 0] }[sym] || [1, 0];

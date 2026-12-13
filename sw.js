@@ -1,6 +1,6 @@
 // Burner Games : garde l'app sur l'appareil pour qu'elle marche sans réseau.
-var CACHE = "burner-games-20261213-123227";
-var FILES = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./img/bag.webp", "./img/ball.webp", "./img/bomb.webp", "./img/cape.webp", "./img/diamond.webp", "./img/heart.webp", "./img/logo.webp", "./img/mime.webp", "./img/seven.webp", "./img/shield.webp", "./img/slot.webp", "./img/snow.webp", "./img/target.webp", "./img/heart1.webp", "./img/ball1.webp", "./img/shield20.webp", "./img/noball10.webp"];
+var CACHE = "burner-games-20261213-123655";
+var FILES = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./img/bag.webp", "./img/ball.webp", "./img/bomb.webp", "./img/cape.webp", "./img/diamond.webp", "./img/heart.webp", "./img/logo.webp", "./img/mime.webp", "./img/seven.webp", "./img/shield.webp", "./img/slot.webp", "./img/snow.webp", "./img/target.webp", "./img/heart1.webp", "./img/ball1.webp", "./img/noball.webp"];
 function clean(res) {
   if (!res || !res.redirected) return Promise.resolve(res);
   return res.blob().then(function (b) { return new Response(b, { status: res.status, statusText: res.statusText, headers: res.headers }); });
