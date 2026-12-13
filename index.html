@@ -297,16 +297,13 @@ ol.loop b { color: var(--gold1); }
 .fxo.b .fxo-ring { --c: #4FA3FF; } .fxo.r .fxo-ring { --c: #FF5A4D; }
 .fxo.card .fxo-n { display: none; }
 /* halo qui bat sur les bords pendant un bonus chronométré */
-.fxo:not(.card)::after { content: ""; position: absolute; inset: 0; pointer-events: none; --g: 255, 214, 77; animation: beat 1.25s ease-in-out infinite; }
+.fxo:not(.card)::after { content: ""; position: absolute; inset: 0; pointer-events: none; --g: 255, 214, 77; animation: beat 2s ease-in-out infinite; }
 .fxo.k-shield::after { --g: 255, 206, 60; }
 .fxo.k-diamond::after { --g: 64, 196, 255; }
 .fxo.k-snow::after { --g: 255, 60, 50; }
 @keyframes beat {
   0%, 100% { box-shadow: inset 0 0 70px 0 rgba(var(--g), .45); }
-  14% { box-shadow: inset 0 0 150px 18px rgba(var(--g), .95); }
-  28% { box-shadow: inset 0 0 95px 4px rgba(var(--g), .6); }
-  42% { box-shadow: inset 0 0 140px 14px rgba(var(--g), .85); }
-  70% { box-shadow: inset 0 0 70px 0 rgba(var(--g), .45); }
+  50% { box-shadow: inset 0 0 150px 16px rgba(var(--g), .95); }
 }
 .fxo.card .fxo-ring { width: clamp(240px, 36vh, 360px); }
 .fxo.card .fxo-lbl { font-size: clamp(3rem, 9vw, 4.8rem); }
@@ -634,8 +631,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-135105";
-window.__BG_VER = "3.36";
+window.__BG_BUILD = "20261213-140011";
+window.__BG_VER = "3.37";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
