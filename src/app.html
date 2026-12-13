@@ -539,6 +539,12 @@ ol.loop b { color: var(--gold1); }
         <button class="chip" data-v="20,40" aria-pressed="false">Lent · 20 à 40 s</button>
         <button class="chip" data-v="0,0" aria-pressed="false">Sans pause</button>
       </div>
+      <span class="label">Chance</span>
+      <div class="chips" id="csLuck">
+        <button class="chip" data-v="low" aria-pressed="false">Faible</button>
+        <button class="chip" data-v="mid" aria-pressed="true">Normale</button>
+        <button class="chip" data-v="high" aria-pressed="false">Élevée</button>
+      </div>
       <label class="toggle"><input type="checkbox" id="csVoice" checked> Annonces à voix haute</label>
       <button id="csStart" class="cta">Ouvrir le casino</button>
     </div>
@@ -953,6 +959,15 @@ ol.loop b { color: var(--gold1); }
     { id: "skull", w: 11, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
     { id: "snow", w: 5, sym: "snow", tier: "malus", secs: 10, fx: "snow", pay: "Ton équipe ne peut plus tirer pendant 10 s", title: "Pas de balle", big: function () { return "Pas de balle !"; }, small: function (T) { return "les " + T + " ne peuvent plus tirer"; }, vo: function (t) { return "snow_" + t; }, say: function (T) { return "Pas de balle ! Les " + T + " ne peuvent plus tirer pendant 10 secondes !"; } }
   ];
+  /* 3 niveaux de chance (en %) */
+  var LUCK = {
+    low:  { rate: 50, heart: 12, ball: 10, shield: 6, bag: 3, seven: 1.5, diamond: 1.5, skull: 11, snow: 5 },
+    mid:  { rate: 42, heart: 14, ball: 12, shield: 6, bag: 4, seven: 2.5, diamond: 2.5, skull: 11.5, snow: 5.5 },
+    high: { rate: 35, heart: 15, ball: 13, shield: 7, bag: 5, seven: 3.5, diamond: 3.5, skull: 12, snow: 6 }
+  };
+  var luck = "mid"; try { var sl = JSON.parse(localStorage.getItem("bg-luck") || "null"); if (LUCK[sl]) luck = sl; } catch (e) {}
+  function setLuck(l) { luck = l; OUT.forEach(function (o) { o.w = LUCK[l][o.id]; }); try { localStorage.setItem("bg-luck", JSON.stringify(l)); } catch (e) {} }
+  setLuck(luck);
   function pickOutcome() { /* poids en %, au dixième près, tirage cryptographique */ var tot = 0, i, w; for (i = 0; i < OUT.length; i++) tot += Math.round(OUT[i].w * 10); var r = rand(tot); for (i = 0; i < OUT.length; i++) { w = Math.round(OUT[i].w * 10); if (r < w) return OUT[i]; r -= w; } return OUT[0]; }
   function rnd(a) { return a[rand(a.length)]; }
   function reelsFor(o) {
@@ -1002,11 +1017,17 @@ ol.loop b { color: var(--gold1); }
     function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
     function team(t) { return t === "b" ? "bleus" : "rouges"; }
     /* table des gains */
-    $("csPay").innerHTML = OUT.map(function (o) {
+    function drawPay() { $("csPay").innerHTML = OUT.map(function (o) {
       var trio = o.sym ? SVG[o.sym] + SVG[o.sym] + SVG[o.sym] : SVG.seven + SVG.skull + SVG.ball;
       var cls = o.id === "rate" ? " miss" : o.tier === "malus" ? " bad" : o.tier === "jackpot" ? " jp" : "";
       return '<div class="pay' + cls + '"><span class="trio">' + trio + '</span><b>' + esc(o.title) + '</b><span>' + String(o.w).replace(".", ",") + ' % · ' + esc(o.pay) + '</span></div>';
-    }).join("");
+    }).join(""); }
+    drawPay();
+    function markLuck() { document.querySelectorAll("#csLuck .chip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === luck ? "true" : "false"); }); }
+    markLuck();
+    document.querySelectorAll("#csLuck .chip").forEach(function (c) {
+      c.addEventListener("click", function () { setLuck(c.dataset.v); markLuck(); drawPay(); });
+    });
     document.querySelectorAll("#csPace .chip").forEach(function (c) {
       c.addEventListener("click", function () { document.querySelectorAll("#csPace .chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); }); pace = c.dataset.v.split(",").map(Number); });
     });
@@ -1153,9 +1174,9 @@ ol.loop b { color: var(--gold1); }
     function csLive() { return !$("csGame").hidden && state !== "off"; }
     modes.casino = {
       busy: function () { return csLive() && (state !== "wait" || !!fx); },
-      snap: function () { return csLive() ? { pace: pace, voice: voiceOn } : null; },
+      snap: function () { return csLive() ? { pace: pace, voice: voiceOn, luck: luck } : null; },
       resume: function (sn) {
-        pace = sn.pace; voiceOn = sn.voice; $("csVoice").checked = sn.voice;
+        pace = sn.pace; voiceOn = sn.voice; if (sn.luck && LUCK[sn.luck]) setLuck(sn.luck); $("csVoice").checked = sn.voice;
         document.querySelectorAll("#csPace .chip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === pace.join(",") ? "true" : "false"); });
         loadVoices(); $("csSetupWrap").hidden = true; $("csGame").hidden = false; $("casino").classList.add("locked"); idle(); wait(false);
       },
