@@ -930,7 +930,7 @@ ol.loop b { color: var(--gold1); }
   /* ================= CASINO ================= */
   var SVG = {};
   /* k = échelle et dy = décalage pour que tous les symboles paraissent de la même taille et bien centrés */
-  [["heart", "heart", .96, "2%"], ["ball", "ball", .9, "0%"], ["shield", "shield", 1, "0%"], ["bag", "bag", 1.02, "-2%"], ["seven", "seven", 1.12, "0%"], ["diamond", "diamond", 1.1, "2%"], ["skull", "bomb", 1.24, "-5%"], ["snow", "snow", 1.1, "0%"]].forEach(function (p) {
+  [["heart", "heart1", .96, "2%"], ["ball", "ball1", .9, "0%"], ["shield", "shield20", 1, "0%"], ["bag", "bag", 1.02, "-2%"], ["seven", "seven", 1.12, "0%"], ["diamond", "diamond", 1.1, "2%"], ["skull", "bomb", 1.24, "-5%"], ["snow", "noball10", 1, "0%"]].forEach(function (p) {
     SVG[p[0]] = '<img src="img/' + p[1] + '.webp" alt="" draggable="false" style="--k:' + p[2] + ';--dy:' + p[3] + '">';
   });
   Object.keys(SVG).forEach(function (k) { var i = new Image(); i.src = SVG[k].match(/src="([^"]+)"/)[1]; });
@@ -945,7 +945,7 @@ ol.loop b { color: var(--gold1); }
     { id: "seven", w: 5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function (T) { return "tous les prisonniers des " + T + " reviennent"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
     { id: "diamond", w: 5, sym: "diamond", tier: "jackpot", secs: 20, fx: "diamond", pay: "Toute ton équipe est intouchable 20 s", title: "Jackpot · Invincibles", big: function () { return "Invincibles !"; }, small: function (T) { return "les " + T + " sont intouchables"; }, vo: function (t) { return "diamond_" + t; }, say: function (T) { return "Jackpot ! Les " + T + " sont invincibles pendant 20 secondes !"; } },
     { id: "skull", w: 13, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
-    { id: "snow", w: 5, sym: "snow", tier: "malus", secs: 10, fx: "snow", pay: "Ton équipe ne tire plus pendant 10 s", title: "Gel", big: function () { return "Gel !"; }, small: function (T) { return "les " + T + " ne tirent plus"; }, vo: function (t) { return "snow_" + t; }, say: function (T) { return "Gel ! Les " + T + " ne peuvent plus tirer pendant 10 secondes !"; } }
+    { id: "snow", w: 5, sym: "snow", tier: "malus", secs: 10, fx: "snow", pay: "Ton équipe ne peut plus tirer pendant 10 s", title: "Pas de balle", big: function () { return "Pas de balle !"; }, small: function (T) { return "les " + T + " ne peuvent plus tirer"; }, vo: function (t) { return "snow_" + t; }, say: function (T) { return "Pas de balle ! Les " + T + " ne peuvent plus tirer pendant 10 secondes !"; } }
   ];
   function pickOutcome() { var tot = 0, i; for (i = 0; i < OUT.length; i++) tot += OUT[i].w; var r = rand(tot); for (i = 0; i < OUT.length; i++) { if (r < OUT[i].w) return OUT[i]; r -= OUT[i].w; } return OUT[0]; }
   function rnd(a) { return a[rand(a.length)]; }
@@ -1089,10 +1089,10 @@ ol.loop b { color: var(--gold1); }
       status(o.big(T, O), o.small(T, O), cls);
       later(function () { wait(false); }, hold);
     }
-    var FILE = { heart: "heart", ball: "ball", shield: "shield", bag: "bag", seven: "seven", diamond: "diamond", skull: "bomb", snow: "snow" };
+    var FILE = { heart: "heart1", ball: "ball1", shield: "shield20", bag: "bag", seven: "seven", diamond: "diamond", skull: "bomb", snow: "noball10" };
     function openFx(sym, team, big, small, extra) {
       var o = $("csFx"); o.hidden = false; o.className = "fxo " + team + (extra ? " " + extra : "");
-      var K = { heart: [.96, 2], ball: [.9, 0], shield: [1, 0], bag: [1.3, -2], seven: [1.12, 0], diamond: [1.1, 2], skull: [1.24, -5], snow: [1.1, 0] }[sym] || [1, 0];
+      var K = { heart: [.96, 2], ball: [.9, 0], shield: [1, 0], bag: [1.3, -2], seven: [1.12, 0], diamond: [1.1, 2], skull: [1.24, -5], snow: [1, 0] }[sym] || [1, 0];
       o.querySelector(".fxo-ico").innerHTML = '<img src="img/' + FILE[sym] + '.webp" alt="" style="transform: translateY(' + K[1] + '%) scale(' + K[0] + ')">';
       o.querySelectorAll(".fxo-lbl").forEach(function (l) { l.innerHTML = esc(big) + '<small>' + esc(small) + '</small>'; });
       o.querySelector(".fxo-ring").style.setProperty("--p", 1);
@@ -1130,7 +1130,7 @@ ol.loop b { color: var(--gold1); }
         }
         if (left <= 0) {
           var kind = fx.kind; fx = null; clearInterval(fxTimer); drawFx();
-          SFX.end(); announce("end_" + kind, { shield: "Fin du bouclier !", diamond: "Fin de l'invincibilité !", snow: "Fin du gel, vous pouvez tirer !" }[kind]);
+          SFX.end(); announce("end_" + kind, { shield: "Fin du bouclier !", diamond: "Fin de l'invincibilité !", snow: "Fin ! Vous pouvez tirer à nouveau !" }[kind]);
           status("Fin du bonus", "", "");
           later(function () { wait(false); }, 2500);
           return;
