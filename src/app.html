@@ -1293,7 +1293,7 @@ ol.loop b { color: var(--gold1); }
       setTimeout(function () { location.reload(); }, 600);
     }
     var checkUpdate = function () {
-      if (pending) { applyUpdate(); return; }
+      if (pending) { if (navigator.onLine) applyUpdate(); return; }
       if (document.visibilityState !== "visible" || !navigator.onLine) return;
       if (swReg) swReg.update().catch(function () {});
       fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {

@@ -1,5 +1,5 @@
 // Burner Games : garde l'app sur l'appareil pour qu'elle marche sans réseau.
-var CACHE = "burner-games-20261211-232336";
+var CACHE = "burner-games-20261213-122913";
 var FILES = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./img/bag.webp", "./img/ball.webp", "./img/bomb.webp", "./img/cape.webp", "./img/diamond.webp", "./img/heart.webp", "./img/logo.webp", "./img/mime.webp", "./img/seven.webp", "./img/shield.webp", "./img/slot.webp", "./img/snow.webp", "./img/target.webp"];
 function clean(res) {
   if (!res || !res.redirected) return Promise.resolve(res);
@@ -18,7 +18,11 @@ self.addEventListener("fetch", function (e) {
   var req = e.request; if (req.method !== "GET") return;
   if (req.url.indexOf("version.json") !== -1) return; /* toujours en direct */
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req, { cache: "no-store" }).then(function (r) { return r.ok ? store("./", r) : r; }).catch(function () { return caches.match("./").then(clean); }));
+    /* réseau d'abord, mais pas plus de 3 s (wifi sans internet) : sinon la copie gardée sur la tablette */
+    var cached = function () { return caches.match("./").then(clean); };
+    var net = fetch(req, { cache: "no-store" }).then(function (r) { return r.ok ? store("./", r) : r; });
+    var slow = new Promise(function (ok) { setTimeout(ok, 3000); }).then(cached);
+    e.respondWith(Promise.race([net.catch(cached), slow]).then(function (r) { return r || net.catch(cached); }));
     return;
   }
   e.respondWith(caches.match(req).then(function (hit) {

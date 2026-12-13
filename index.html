@@ -609,8 +609,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261211-232336";
-window.__BG_VER = "3.23";
+window.__BG_BUILD = "20261213-122913";
+window.__BG_VER = "3.24";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -1309,7 +1309,7 @@ window.__BG_VER = "3.23";
       setTimeout(function () { location.reload(); }, 600);
     }
     var checkUpdate = function () {
-      if (pending) { applyUpdate(); return; }
+      if (pending) { if (navigator.onLine) applyUpdate(); return; }
       if (document.visibilityState !== "visible" || !navigator.onLine) return;
       if (swReg) swReg.update().catch(function () {});
       fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
