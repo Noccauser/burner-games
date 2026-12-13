@@ -521,15 +521,16 @@ ol.loop b { color: var(--gold1); }
 
 <!-- ================= RELAIS MIME ================= -->
 <section id="relais" class="screen" hidden>
-  <div id="rlSetupWrap" style="display:flex;flex-direction:column;gap:16px">
+  <div id="rlSetupWrap" style="display:flex;flex-direction:column;gap:16px;flex:1 0 auto;justify-content:center">
     <div class="bar"><button class="exit" aria-label="Maintenir pour quitter"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 M6 9 V20 H18 V9" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img class="bar-ico" src="img/mime.webp" alt=""><h2>Relais mime</h2></div>
     <div id="rlSetup" class="panel">
       <p class="lead">Pose la tablette à plat entre les deux équipes : les bleus en haut, les rouges en bas. Un coureur par équipe à la fois. Il lit le mot, revient et le mime sans parler. Le suivant part quand le mot est trouvé, ou quand l'équipe abandonne le mot.</p>
       <span class="label">Première équipe à</span>
       <div class="chips" id="rlTarget">
-        <button class="chip" data-v="5" aria-pressed="false">5 mots</button>
         <button class="chip" data-v="10" aria-pressed="true">10 mots</button>
         <button class="chip" data-v="15" aria-pressed="false">15 mots</button>
+        <button class="chip" data-v="20" aria-pressed="false">20 mots</button>
+        <button class="chip" data-v="30" aria-pressed="false">30 mots</button>
       </div>
       <ul class="lead" style="margin:0;padding-left:20px">
         <li>À la tablette, le coureur appuie d'abord sur <b>Trouvé</b> (+1) ou <b>Pas trouvé</b> pour le mot d'avant.</li>
@@ -631,8 +632,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-140011";
-window.__BG_VER = "3.37";
+window.__BG_BUILD = "20261213-141323";
+window.__BG_VER = "3.38";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
