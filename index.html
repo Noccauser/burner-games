@@ -609,8 +609,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-125448";
-window.__BG_VER = "3.29";
+window.__BG_BUILD = "20261213-130744";
+window.__BG_VER = "3.30";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -953,17 +953,17 @@ window.__BG_VER = "3.29";
   var SYMS = Object.keys(SVG);
   /* big = ce qui s'affiche en grand ; small = 5 mots max ; vo = annonce vocale enregistrée ; say = texte de secours */
   var OUT = [
-    { id: "rate", w: 34, sym: null, tier: "fail", pay: "Rien ne se passe", title: "Raté", big: function () { return "Raté !"; }, small: function () { return ""; }, vo: function () { return "rate"; }, say: function () { return "Raté !"; } },
-    { id: "heart", w: 14, sym: "heart", tier: "win", pay: "Un de tes prisonniers revient", title: "Prisonnier libéré", big: function () { return "Libéré !"; }, small: function (T) { return "un prisonnier des " + T + " revient en jeu"; }, vo: function (t) { return "heart_" + t; }, say: function (T) { return "Un prisonnier des " + T + " revient en jeu !"; } },
+    { id: "rate", w: 50, sym: null, tier: "fail", pay: "Rien ne se passe", title: "Raté", big: function () { return "Raté !"; }, small: function () { return ""; }, vo: function () { return "rate"; }, say: function () { return "Raté !"; } },
+    { id: "heart", w: 12, sym: "heart", tier: "win", pay: "Un de tes prisonniers revient", title: "Prisonnier libéré", big: function () { return "Libéré !"; }, small: function (T) { return "un prisonnier des " + T + " revient en jeu"; }, vo: function (t) { return "heart_" + t; }, say: function (T) { return "Un prisonnier des " + T + " revient en jeu !"; } },
     { id: "ball", w: 10, sym: "ball", tier: "win", pay: "L'adversaire te passe une balle", title: "Balle offerte", big: function () { return "+1 balle"; }, small: function (T, O) { return "les " + O + " donnent une balle aux " + T; }, vo: function (t) { return "ball_" + t; }, say: function (T, O) { return "Les " + O + " donnent une balle aux " + T + " !"; } },
-    { id: "shield", w: 8, sym: "shield", tier: "big", secs: 20, fx: "shield", pay: "Le lanceur est intouchable 20 s", title: "Bouclier", big: function () { return "Bouclier !"; }, small: function (T) { return "lanceur des " + T + " intouchable"; }, vo: function () { return "shield"; }, say: function () { return "Bouclier ! Le lanceur est intouchable pendant 20 secondes !"; } },
-    { id: "bag", w: 6, sym: "bag", tier: "big", pay: "L'adversaire te donne toutes ses balles", title: "Braquage", big: function () { return "Braquage !"; }, small: function (T, O) { return "les " + O + " donnent toutes leurs balles aux " + T; }, vo: function (t) { return "bag_" + t; }, say: function (T, O) { return "Braquage ! Les " + O + " donnent toutes leurs balles aux " + T + " !"; } },
-    { id: "seven", w: 5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function (T) { return "tous les prisonniers des " + T + " reviennent"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
-    { id: "diamond", w: 5, sym: "diamond", tier: "jackpot", secs: 20, fx: "diamond", pay: "Toute ton équipe est intouchable 20 s", title: "Jackpot · Invincibles", big: function () { return "Invincibles !"; }, small: function (T) { return "les " + T + " sont intouchables"; }, vo: function (t) { return "diamond_" + t; }, say: function (T) { return "Jackpot ! Les " + T + " sont invincibles pendant 20 secondes !"; } },
-    { id: "skull", w: 13, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
+    { id: "shield", w: 6, sym: "shield", tier: "big", secs: 20, fx: "shield", pay: "Le lanceur est intouchable 20 s", title: "Bouclier", big: function () { return "Bouclier !"; }, small: function (T) { return "lanceur des " + T + " intouchable"; }, vo: function () { return "shield"; }, say: function () { return "Bouclier ! Le lanceur est intouchable pendant 20 secondes !"; } },
+    { id: "bag", w: 3, sym: "bag", tier: "big", pay: "L'adversaire te donne toutes ses balles", title: "Braquage", big: function () { return "Braquage !"; }, small: function (T, O) { return "les " + O + " donnent toutes leurs balles aux " + T; }, vo: function (t) { return "bag_" + t; }, say: function (T, O) { return "Braquage ! Les " + O + " donnent toutes leurs balles aux " + T + " !"; } },
+    { id: "seven", w: 1.5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function (T) { return "tous les prisonniers des " + T + " reviennent"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
+    { id: "diamond", w: 1.5, sym: "diamond", tier: "jackpot", secs: 20, fx: "diamond", pay: "Toute ton équipe est intouchable 20 s", title: "Jackpot · Invincibles", big: function () { return "Invincibles !"; }, small: function (T) { return "les " + T + " sont intouchables"; }, vo: function (t) { return "diamond_" + t; }, say: function (T) { return "Jackpot ! Les " + T + " sont invincibles pendant 20 secondes !"; } },
+    { id: "skull", w: 11, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
     { id: "snow", w: 5, sym: "snow", tier: "malus", secs: 10, fx: "snow", pay: "Ton équipe ne peut plus tirer pendant 10 s", title: "Pas de balle", big: function () { return "Pas de balle !"; }, small: function (T) { return "les " + T + " ne peuvent plus tirer"; }, vo: function (t) { return "snow_" + t; }, say: function (T) { return "Pas de balle ! Les " + T + " ne peuvent plus tirer pendant 10 secondes !"; } }
   ];
-  function pickOutcome() { var tot = 0, i; for (i = 0; i < OUT.length; i++) tot += OUT[i].w; var r = rand(tot); for (i = 0; i < OUT.length; i++) { if (r < OUT[i].w) return OUT[i]; r -= OUT[i].w; } return OUT[0]; }
+  function pickOutcome() { /* poids en %, au dixième près, tirage cryptographique */ var tot = 0, i, w; for (i = 0; i < OUT.length; i++) tot += Math.round(OUT[i].w * 10); var r = rand(tot); for (i = 0; i < OUT.length; i++) { w = Math.round(OUT[i].w * 10); if (r < w) return OUT[i]; r -= w; } return OUT[0]; }
   function rnd(a) { return a[rand(a.length)]; }
   function reelsFor(o) {
     if (o.sym) return [o.sym, o.sym, o.sym];
@@ -1015,7 +1015,7 @@ window.__BG_VER = "3.29";
     $("csPay").innerHTML = OUT.map(function (o) {
       var trio = o.sym ? SVG[o.sym] + SVG[o.sym] + SVG[o.sym] : SVG.seven + SVG.skull + SVG.ball;
       var cls = o.tier === "malus" ? " bad" : o.tier === "jackpot" ? " jp" : "";
-      return '<div class="pay' + cls + '"><span class="trio">' + trio + '</span><b>' + esc(o.title) + '</b><span>' + o.w + ' % · ' + esc(o.pay) + '</span></div>';
+      return '<div class="pay' + cls + '"><span class="trio">' + trio + '</span><b>' + esc(o.title) + '</b><span>' + String(o.w).replace(".", ",") + ' % · ' + esc(o.pay) + '</span></div>';
     }).join("");
     document.querySelectorAll("#csPace .chip").forEach(function (c) {
       c.addEventListener("click", function () { document.querySelectorAll("#csPace .chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); }); pace = c.dataset.v.split(",").map(Number); });
@@ -1158,7 +1158,7 @@ window.__BG_VER = "3.29";
     $("csStart").addEventListener("click", function () {
       voiceOn = $("csVoice").checked; ac(); loadVoices();
       $("csSetupWrap").hidden = true; $("csGame").hidden = false; $("casino").classList.add("locked");
-      idle(); SFX.fanfare(); later(function () { announce("open", "Le casino est ouvert !"); }, 300); wait(true);
+      idle(); SFX.fanfare(); wait(true);
     });
     function csLive() { return !$("csGame").hidden && state !== "off"; }
     modes.casino = {
