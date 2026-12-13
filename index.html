@@ -293,6 +293,7 @@ ol.loop b { color: var(--gold1); }
 .fxo-ring::before { content: ""; grid-area: 1 / 1; width: 84%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2A2380, #0E0A3A); }
 .fxo-ico { grid-area: 1 / 1; width: 62%; aspect-ratio: 1; display: grid; place-items: center; z-index: 1; }
 .fxo-ico img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+.fxo.b .fxo-ico { transform: rotate(180deg); }
 .fxo.b .fxo-ring { --c: #4FA3FF; } .fxo.r .fxo-ring { --c: #FF5A4D; }
 .fxo.card .fxo-n { display: none; }
 .fxo.card .fxo-ring { width: clamp(240px, 36vh, 360px); }
@@ -621,8 +622,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-133623";
-window.__BG_VER = "3.34";
+window.__BG_BUILD = "20261213-134106";
+window.__BG_VER = "3.35";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -1108,6 +1109,14 @@ window.__BG_VER = "3.34";
       if (o.sym) hits(true);
       reelSets().forEach(function (set) { set.forEach(function (r) { var syms = r.querySelectorAll(".sym"); var l = syms[syms.length - 2]; if (l && o.sym) l.classList.add("land"); }); });
       var hold = 4800, cls = { fail: "bad", win: "win", big: "win", jackpot: "jackpot", malus: "bad" }[o.tier];
+      if (o.id === "skull") {
+        /* bombe : l'icône surgit tout de suite avec l'explosion, la voix vient une fois l'explosion finie */
+        status(o.big(T, O), o.small(T, O), cls);
+        later(function () { card(o, t, T, O); }, 250);
+        later(function () { announce(o.vo(t), o.say(T, O)); }, 1350);
+        later(function () { $("csFx").hidden = true; wait(false); }, 250 + 5000);
+        return;
+      }
       if (o.id === "rate" && lastRes && lastRes[0] === lastRes[1]) announce("almost", "Presque !"); else announce(o.vo(t), o.say(T, O));
       if (o.tier === "fail") SFX.fail();
       else if (o.tier === "win") SFX.win();
