@@ -341,7 +341,12 @@ ol.loop b { color: var(--gold1); }
 .pay .trio img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .45)); }
 .pay b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.15rem; line-height: 1.05; text-transform: uppercase; }
 .pay span { color: var(--muted); font-size: .88rem; font-weight: 800; line-height: 1.25; }
-.pay.bad b { color: #FF9C93; }
+.pay.bad { background: linear-gradient(180deg, rgba(255, 70, 60, .34), rgba(150, 20, 40, .34)); border-color: rgba(255, 110, 100, .55); }
+.pay.bad b { color: #FFB3AC; }
+.pay.bad span { color: #FFD3CF; }
+.pay.miss { background: rgba(150, 150, 170, .14); border-color: rgba(200, 200, 220, .22); }
+.pay.miss .trio img { filter: grayscale(1) brightness(.85) drop-shadow(0 6px 5px rgba(0, 0, 0, .45)); opacity: .75; }
+.pay.miss b { color: #C9C9D8; }
 .pay.jp b { color: var(--gold1); }
 
 /* ---------- Relais mime ---------- */
@@ -533,7 +538,7 @@ ol.loop b { color: var(--gold1); }
 
 <!-- ================= CASINO ================= -->
 <section id="casino" class="screen" hidden>
-  <div id="csSetupWrap" style="display:flex;flex-direction:column;gap:16px">
+  <div id="csSetupWrap" style="display:flex;flex-direction:column;gap:16px;flex:1 0 auto;justify-content:center">
     <div class="bar"><button class="exit" aria-label="Maintenir pour quitter"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 M6 9 V20 H18 V9" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img class="bar-ico" src="img/slot.webp" alt=""><h2>Casino</h2></div>
     <div id="csSetup" class="panel" style="max-width:860px">
       <p class="lead">Pose la tablette à plat sur le caisson : les bleus en haut, les rouges en bas. Au « ding », le premier qui appuie sur le bouton de son équipe lance la machine. Trois symboles alignés = gagné. Pendant un bonus chronométré, la machine est bloquée jusqu'à la fin du chrono.</p>
@@ -609,8 +614,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-130744";
-window.__BG_VER = "3.30";
+window.__BG_BUILD = "20261213-131856";
+window.__BG_VER = "3.31";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -1014,7 +1019,7 @@ window.__BG_VER = "3.30";
     /* table des gains */
     $("csPay").innerHTML = OUT.map(function (o) {
       var trio = o.sym ? SVG[o.sym] + SVG[o.sym] + SVG[o.sym] : SVG.seven + SVG.skull + SVG.ball;
-      var cls = o.tier === "malus" ? " bad" : o.tier === "jackpot" ? " jp" : "";
+      var cls = o.id === "rate" ? " miss" : o.tier === "malus" ? " bad" : o.tier === "jackpot" ? " jp" : "";
       return '<div class="pay' + cls + '"><span class="trio">' + trio + '</span><b>' + esc(o.title) + '</b><span>' + String(o.w).replace(".", ",") + ' % · ' + esc(o.pay) + '</span></div>';
     }).join("");
     document.querySelectorAll("#csPace .chip").forEach(function (c) {
