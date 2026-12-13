@@ -621,8 +621,8 @@ ol.loop b { color: var(--gold1); }
 
 <script>
 window.__BG_PWA = true;
-window.__BG_BUILD = "20261213-132347";
-window.__BG_VER = "3.33";
+window.__BG_BUILD = "20261213-133623";
+window.__BG_VER = "3.34";
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -972,14 +972,14 @@ window.__BG_VER = "3.33";
     { id: "bag", w: 3, sym: "bag", tier: "big", pay: "L'adversaire te donne toutes ses balles", title: "Braquage", big: function () { return "Braquage !"; }, small: function (T, O) { return "les " + O + " donnent toutes leurs balles aux " + T; }, vo: function (t) { return "bag_" + t; }, say: function (T, O) { return "Braquage ! Les " + O + " donnent toutes leurs balles aux " + T + " !"; } },
     { id: "seven", w: 1.5, sym: "seven", tier: "jackpot", pay: "Tous tes prisonniers reviennent", title: "Jackpot · Résurrection", big: function () { return "Jackpot !"; }, small: function (T) { return "tous les prisonniers des " + T + " reviennent"; }, vo: function (t) { return "seven_" + t; }, say: function (T) { return "Jackpot ! Tous les prisonniers des " + T + " reviennent en jeu !"; } },
     { id: "diamond", w: 1.5, sym: "diamond", tier: "jackpot", secs: 20, fx: "diamond", pay: "Toute ton équipe est intouchable 20 s", title: "Jackpot · Invincibles", big: function () { return "Invincibles !"; }, small: function (T) { return "les " + T + " sont intouchables"; }, vo: function (t) { return "diamond_" + t; }, say: function (T) { return "Jackpot ! Les " + T + " sont invincibles pendant 20 secondes !"; } },
-    { id: "skull", w: 11, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function () { return "Boum ! Le lanceur va au provisoire !"; } },
+    { id: "skull", w: 11, sym: "skull", tier: "malus", pay: "Le lanceur va au provisoire", title: "Malus", big: function () { return "Boum !"; }, small: function (T) { return "le lanceur des " + T + " va au provisoire"; }, vo: function () { return "skull"; }, say: function (T) { return "Le lanceur des " + T + " va au provisoire !"; } },
     { id: "snow", w: 5, sym: "snow", tier: "malus", secs: 10, fx: "snow", pay: "Ton équipe ne peut plus tirer pendant 10 s", title: "Pas de balle", big: function () { return "Pas de balle !"; }, small: function (T) { return "les " + T + " ne peuvent plus tirer"; }, vo: function (t) { return "snow_" + t; }, say: function (T) { return "Pas de balle ! Les " + T + " ne peuvent plus tirer pendant 10 secondes !"; } }
   ];
   /* 3 niveaux de chance (en %) */
   var LUCK = {
     low:  { rate: 50, heart: 12, ball: 10, shield: 6, bag: 3, seven: 1.5, diamond: 1.5, skull: 11, snow: 5 },
-    mid:  { rate: 42, heart: 14, ball: 12, shield: 6, bag: 4, seven: 2.5, diamond: 2.5, skull: 11.5, snow: 5.5 },
-    high: { rate: 35, heart: 15, ball: 13, shield: 7, bag: 5, seven: 3.5, diamond: 3.5, skull: 12, snow: 6 }
+    mid:  { rate: 40, heart: 14, ball: 12, shield: 7, bag: 4, seven: 2.5, diamond: 2.5, skull: 12, snow: 6 },
+    high: { rate: 34, heart: 15, ball: 13, shield: 8, bag: 5, seven: 3.5, diamond: 3.5, skull: 12, snow: 6 }
   };
   var luck = "mid"; try { var sl = JSON.parse(localStorage.getItem("bg-luck") || "null"); if (LUCK[sl]) luck = sl; } catch (e) {}
   function setLuck(l) { luck = l; OUT.forEach(function (o) { o.w = LUCK[l][o.id]; }); try { localStorage.setItem("bg-luck", JSON.stringify(l)); } catch (e) {} }
